@@ -1,0 +1,222 @@
+<header>
+    <a>
+        <!-- Icono marca -->
+        <span>PUNTO CAFÉ</span>
+    </a>
+
+    <nav>
+        <a href="/">Productos</a>
+        <a href="/">Mis pedidos</a>
+        <a href="/">Reportes</a>
+    </nav>
+
+    <div>
+        <span>
+            <!-- Icono circular verde -->
+            Abierto ahora
+        </span>
+
+        <a href="/">
+            <!-- Icono carrito -->
+
+            @if (($totalItems ?? 0) > 0)
+                <span>{{ $totalItems }}</span>
+            @endif
+
+        </a>
+
+        <div>
+            <!-- Icono usuario -->
+
+            <div>
+                <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
+                <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
+            </div>
+
+            <!-- Icono flecha abajo -->
+        </div>
+    </div>
+</header>
+
+<div>
+    <div>
+        <div>
+            <a href="/"><!-- Icono flecha costado --> Mi Carrito</a>
+            <p>Revisá tu pedido antes de continuar</p>
+        </div>
+
+        <div>
+@forelse ($carrito ?? [] as $idx => $item)
+                <div>
+                    <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}" class="carrito-item-img">
+                        
+                    <div>
+                        <div>{{ $item['nombre'] }}</div>
+                        <div>{{ $item['descripcion'] }}</div>
+                        <div>${{ number_format($item['precio'], 0, ',', '.') }}</div>
+                    </div>
+
+                    <div>
+                        <form method="POST" action="/carrito" style="display:inline">
+                            @csrf
+                            <input type="hidden" name="idx" value="{{ $idx }}">
+                            <input type="hidden" name="accion" value="restar">
+                            <button type="submit"><!-- Icono restar --></button>
+                        </form>
+
+                        <span>{{ $item['cantidad'] }}</span>
+
+                        <form method="POST" action="/carrito" style="display:inline">
+                            @csrf
+                            <input type="hidden" name="idx" value="{{ $idx }}">
+                            <input type="hidden" name="accion" value="sumar">
+                            <button type="submit"><!-- Icono sumar --></button>
+                        </form>
+
+                        <form method="POST" action="/carrito" style="display:inline">
+                            @csrf
+                            <input type="hidden" name="idx" value="{{ $idx }}">
+                            <input type="hidden" name="accion" value="eliminar">
+                            <button type="submit"><!-- Icono eliminar --></button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div>Tu carrito está vacío</div>
+            @endforelse
+        </div>
+
+        <div>
+            <span><!-- Icono entrega --></span>
+
+            <div>
+                <div>Opciones de entrega</div>
+                <div>Delivery en 30 - 45 min · Retiro en local · Consumo en local</div>
+            </div>
+
+            <button> <!-- Icono¿¿ --> Cambiar</button>
+        </div>
+    </div>
+
+    <div>
+        <div>
+            <div>
+                <span><!-- Icono resumen --></span> Resumen del pedido
+            </div>
+
+            <div>
+
+                @foreach ($carrito ?? [] as $item)
+                    <div>
+                        <span>• {{ $item['nombre'] }}</span>
+                        <span>x{{ $item['cantidad'] }}</span>
+                        <span>${{ number_format($item['precio'] * $item['cantidad'], 0, ',', '.') }}</span>
+                    </div>
+                @endforeach
+
+            </div>
+
+            <div class="carrito-resumen-divider"></div>
+
+            <div>
+                <span>Subtotal</span>
+                <span></span>
+                <span>${{ number_format($subtotal ?? 0, 0, ',', '.') }}</span>
+            </div>
+
+            <div>
+                <span>Consumo en local</span>
+                <span></span>
+                <span>$0</span>
+            </div>
+
+            <div class="carrito-resumen-divider"></div>
+
+            <div>
+                <span>Total a pagar</span>
+                <span>${{ number_format($subtotal ?? 0, 0, ',', '.') }}</span>
+            </div>
+
+            <div>Elegí tu método de pago</div>
+
+            <div>
+                <div>
+                    <img src="../assets/visa.png" alt="Visa" style="height:22px">
+                </div>
+
+                <div>
+                    <img src="../assets/master.webp" alt="Mastercard" style="height:28px">
+                </div>
+
+                <div>
+                    <img src="../assets/mp.png" alt="Mercado Pago" style="height:22px">
+                </div>
+            </div>
+
+            <div class="carrito-seguro"><!-- Icono candado --> Tus datos están protegidos</div>
+
+            <form method="POST" action="/">
+                @csrf
+
+                <input type="hidden" name="accion" value="pagar">
+                    
+                <button type="submit" @disabled(empty($carrito))>
+                    Pagar ahora
+                </button>
+            </form>
+
+            <div>
+                Al continuar aceptas nuestros <a href="#">términos y condiciones</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!empty($mostrarConfirmado))
+    <div id="modal-confirmado" style="display:flex">
+        <div>
+            <div>
+                <!-- Icono -->
+            </div>
+
+            <h2>¡Pedido confirmado!</h2>
+            <p>Estamos preparando tu pedido</p>
+
+            <div>
+                <div>Pedido #{{ $pedidoNumero }}</div>
+                <div>
+                    @foreach ($pedidoItems ?? [] as $item)
+                        <div>- {{ $item['nombre'] }} x{{ $item['cantidad'] }}</div>
+                    @endforeach
+                </div>
+
+                <div>
+                    <div>
+                        <div>Total a pagar</div>
+                        <div>Mesa 5</div>
+                    </div>
+
+                    <div>
+                        <div>${{ number_format($pedidoTotal ?? 0, 0, ',', '.') }}</div>
+                        <div>Consumo en local</div>
+                    </div>
+                </div>
+                <p>Acercate a la caja con tu número de pedido para retirarlo.</p>
+            </div>
+
+            <a href="/mis-pedidos">
+                <button type="button" onclick="cerrarModal('modal-confirmado')">
+                    Ver mis pedidos
+                </button>
+            </a>
+
+            <a href="/" class="confirmado-volver">Volver al inicio</a>
+        </div>
+    </div>
+@endif
+
+<script>
+    function cerrarModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+</script>

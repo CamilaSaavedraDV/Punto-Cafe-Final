@@ -1,0 +1,72 @@
+<nav>
+    <a>
+        <!-- Icono marca --> 
+        <span>PUNTO CAFÉ</span>
+    </a>
+        
+    <a href="/">
+        Registrarse
+    </a>
+</nav>
+
+<main>
+    <div>
+        <div>
+            <div>PUNTO CAFÉ</div>
+            <h1>Iniciar sesión</h1>
+            <p>Ingresá para acceder al sistema</p>
+        </div>
+
+        <form method="POST"> 
+            @csrf
+
+            <div>
+                <label for="email">Email</label>
+                
+                @error('email')
+                    <span>* {{ $message }}</span>
+                @enderror
+
+                <div>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        placeholder="Ingresa tu email"
+                        value="{{ old('email') }}"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <label for="password">Contraseña</label>
+
+                @error('password')
+                    <span>* {{ $message }}</span>
+                @enderror
+
+                <div>
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        placeholder="Ingresa tu contraseña"
+                    >
+                </div>
+            </div>
+
+            <button type="submit">Iniciar sesión</button>
+
+            <div class="divider">
+                <div class="divider-line"></div>
+                <div class="divider-dot"></div>
+                <div class="divider-line"></div>
+            </div>
+
+            <div>
+                ¿No tenes cuenta? <a href="/">Registrarse</a>
+            </div>
+
+        </form>
+    </div>
+</main>     
