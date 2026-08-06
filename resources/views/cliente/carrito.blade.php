@@ -144,15 +144,15 @@
 
             <div>
                 <div>
-                    <img src="../assets/visa.png" alt="Visa" style="height:22px">
+                    <img src="{{ asset('assets/visa.png')}}" alt="Visa" style="height:22px">
                 </div>
 
                 <div>
-                    <img src="../assets/master.webp" alt="Mastercard" style="height:28px">
+                    <img src="{{ asset('assets/master.webp')}}" alt="Mastercard" style="height:28px">
                 </div>
 
                 <div>
-                    <img src="../assets/mp.png" alt="Mercado Pago" style="height:22px">
+                    <img src="{{ asset('assets/mp.png')}}" alt="Mercado Pago" style="height:22px">
                 </div>
             </div>
 
@@ -204,13 +204,13 @@
                 <p>Acercate a la caja con tu número de pedido para retirarlo.</p>
             </div>
 
-            <a href="/mis-pedidos">
+            <a href="{{ route('cliente.mispedidos') }}">
                 <button type="button" onclick="cerrarModal('modal-confirmado')">
                     <i class="fa-solid fa-list-check"></i>Ver mis pedidos
                 </button>
             </a>
 
-            <a href="/" class="confirmado-volver">Volver al inicio</a>
+            <a href="{{ route('index') }}" class="confirmado-volver">Volver al inicio</a>
         </div>
     </div>
 @endif

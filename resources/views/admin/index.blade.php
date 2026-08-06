@@ -81,8 +81,18 @@
                         
                         <td>
                             <a href="{{ route('admin.edit', $empleado['id']) }}">
-                                <i class="fa-solid fa-pen-to-square"></i>
+                                <i class="fa-solid fa-user-pen"></i>
+                                Editar
                             </a>
+
+                            <form action="{{ route('admin.destroy', $empleado['id']) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" onclick="return confirm('¿Confirmas eliminar este empleado?')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    Eliminar
+                                </button>
+                            </form>
                         </td>
 
                     </tr>

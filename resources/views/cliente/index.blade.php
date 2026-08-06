@@ -164,7 +164,7 @@
         </div>
 
         <div>
-            <img src="../assets/banner.jpeg" alt="Promo Mayo">
+            <img src="{{ asset('assets/banner.jpg')}}" alt="Promo Mayo">
         </div>
 
         <div>

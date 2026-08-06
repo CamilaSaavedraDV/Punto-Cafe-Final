@@ -1,10 +1,13 @@
+@extends('layouts.app')
+
+@section('content')
 <nav>
     <a>
-        <!-- Icono marca --> 
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
         
-    <a href="/">
+    <a  href="{{ route('signup') }}">
         Registrarse
     </a>
 </nav>
@@ -17,7 +20,7 @@
             <p>Ingresá para acceder al sistema</p>
         </div>
 
-        <form method="POST"> 
+        <form method="POST" action="{{ route('login') }}"> 
             @csrf
 
             <div>
@@ -64,9 +67,10 @@
             </div>
 
             <div>
-                ¿No tenes cuenta? <a href="/">Registrarse</a>
+                ¿No tenes cuenta? <a href="{{ route('signup') }}">Registrarse</a>
             </div>
 
         </form>
     </div>
 </main>     
+@endsection
