@@ -1,6 +1,5 @@
 <nav>
     <a>
-        <!-- Icono marca --> 
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -88,6 +87,36 @@
                         name="direccion"
                         placeholder="Ingresa tu dirección"
                         value="{{ old('direccion') }}"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <label for="password">Contraseña</label>
+
+                @error('password')
+                    <span>* {{ $message }}</span>
+                @enderror
+
+                <div>
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        placeholder="Creá una contraseña"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <label for="password_confirmation">Repetir contraseña</label>
+
+                <div>
+                    <input
+                        id="password_confirmation"
+                        type="password"
+                        name="password_confirmation"
+                        placeholder="Repetí la contraseña"
                     >
                 </div>
             </div>

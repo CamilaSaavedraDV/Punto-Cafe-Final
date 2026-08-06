@@ -1,6 +1,5 @@
 <nav>
     <a>
-        <!-- Icono marca --> 
         <span>PUNTO CAFÉ</span>
     </a>
         
