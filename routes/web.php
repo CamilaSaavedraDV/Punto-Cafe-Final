@@ -12,20 +12,26 @@ use App\Http\Controllers\RecepcionController;
 use App\Http\Controllers\AdminController;
 
 
-// Corresponde a resources/views/inicio.blade.php
 Route::get('/', function () {
-    return view('inicio');
-})->name('inicio');
+    return redirect()->route('login');
+});
 
 
 // Autenticación (resources/views/auth/)
 Route::middleware('guest')->group(function () {
 
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
 
-    Route::get('/signup', [AuthController::class, 'showSignup'])->name('signup');
-    Route::post('/signup', [AuthController::class, 'signup']);
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.post');
+
+
+    Route::get('/signup', [AuthController::class, 'showSignup'])
+        ->name('signup');
+
+    Route::post('/signup', [AuthController::class, 'signup'])
+        ->name('signup.post');
 
 });
 
@@ -87,7 +93,7 @@ Route::middleware(['auth', 'role:RECEPCIONISTA'])->prefix('recepcion')->name('re
 
 
 // Administrador (resources/views/admin/)
-Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:ADMINISTRADOR'])->prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/', [AdminController::class, 'index'])->name('index');
 
