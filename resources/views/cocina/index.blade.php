@@ -5,8 +5,8 @@
     </a>
 
     <div>
-        <a href="/">Pedidos</a>
-        <a href="/">Stock</a>
+        <a href="{{ route('cocina.index') }}">Pedidos</a>
+        <a href="{{ route('cocina.index') }}">Stock</a>
     </div>
 
     <div>
@@ -120,21 +120,21 @@
 
                     <footer>
                         @if ($pedido['estado'] === 'pendiente')
-                            <form method="POST" action="/pedidos/{{ $pedido['id'] }}/estado" style="display:inline">
+                            <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado" value="en_preparacion">
                                 <button type="submit">Iniciar preparación</button>
                             </form>
                         @elseif ($pedido['estado'] === 'en_preparacion')
-                            <form method="POST" action="/pedidos/{{ $pedido['id'] }}/estado" style="display:inline">
+                            <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado" value="disponible">
                                 <button type="submit">Marcar disponible</button>
                             </form>
                         @elseif ($pedido['estado'] === 'disponible')
-                            <form method="POST" action="/pedidos/{{ $pedido['id'] }}/estado" style="display:inline">
+                            <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado" value="entregado">
@@ -143,7 +143,7 @@
                         @endif
 
                         @if ($pedido['estado'] !== 'disponible')
-                            <form method="POST" action="/pedidos/{{ $pedido['id'] }}/estado" style="display:inline">
+                            <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado" value="cancelado">
@@ -165,11 +165,8 @@
                 Ver todos los pedidos
 
                 <span><!-- Icono --></span>
-
             </button>
-
         </footer>
-
     </section>
 
     <aside>

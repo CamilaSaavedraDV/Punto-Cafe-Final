@@ -1,5 +1,4 @@
 <nav>
-
     <a>
         <!-- Icono marca -->
         <span>PUNTO CAFÉ</span>
@@ -7,11 +6,9 @@
 
 
     <div>
-
-        <a href="/">Productos</a>
-        <a href="/">Mis pedidos</a>
-        <a href="/">Reportes</a>
-
+        <a href="{{ route('cliente.index') }}">Productos</a>
+        <a href="{{ route('cliente.mispedidos') }}">Mis pedidos</a>
+        <a href="{{ route('cliente.reportes') }}">Reportes</a>
     </div>
 
     <div>
@@ -22,7 +19,7 @@
         </span>
 
 
-        <a href="/">
+        <a href="{{ route('cliente.carrito') }}">
 
             <!-- Icono carrito -->
 
@@ -35,26 +32,18 @@
         <div>
             <!-- Icono usuario -->
 
-            <span> Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
-
+            <span> Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>   
             <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
 
             <!-- Icono desplegable -->
         </div>
-
     </div>
-
 </nav>
-
-
-
 
 <main>
     <aside>
         <div>
-
             <h1>Categorías</h1>
-
 
             <ul>
                 @foreach ($categorias as $cat)
@@ -152,7 +141,7 @@
                         <h3>{{ $p['nombre'] }}</h3>
                         <span>${{ number_format($p['precio'], 0, ',', '.') }}</span>
 
-                        <form method="POST" action="/carrito">
+                        <form method="POST" action="{{ route('cliente.carrito.update') }}">
                             @csrf
 
                             <input type="hidden" name="nombre" value="{{ $p['nombre'] }}">

@@ -5,7 +5,7 @@
     </a>
 
     <div>
-        <a href="/">
+        <a href="{{ route('admin.index') }}">
             Empleados
         </a>
     </div>
@@ -21,11 +21,11 @@
 
             <div>
                 <span>
-                    Hola, {{ $usuarioLogueado['nombre'] }}
+                    Hola, {{ $usuarioLogueado['nombre'] ?? 'ADMINISTRADOR' }}
                 </span>
 
                 <span>
-                    {{ $usuarioLogueado['rol'] }}
+                    {{ $usuarioLogueado['rol'] ?? 'ADMINISTRADOR'}}
                 </span>
             </div>
         </div>
@@ -77,7 +77,7 @@
                         <td>{{ $empleado['horario'] }}</td>
                         
                         <td>
-                            <a href="/">
+                            <a href="{{ route('admin.edit', $empleado['id']) }}">
                                 <!-- Icono editar -->
                             </a>
                         </td>
@@ -95,7 +95,7 @@
         </table>
 
         <footer>
-            <a href="/"> <!-- Icono agregar --></a>
+            <a href="{{ route('admin.create') }}"> <!-- Icono agregar --></a>
 
         </footer>
 

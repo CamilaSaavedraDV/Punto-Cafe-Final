@@ -2,7 +2,7 @@
     <div>
         <h2>Actualizar menú</h2>
 
-        <form method="POST">
+        <form method="POST" action="{{ route('encargado.menu.update', 0) }}">
             @csrf
             @method('PUT')
 
@@ -10,12 +10,12 @@
 
                 <label for="producto">Producto</label>
 
-                <select id="producto" name="producto_id">
+                <select id="producto" name="producto_id" onchange="actualizarActionForm(this.value)">
                     <option value="" disabled selected>Elegí un producto</option>
                     @foreach ($menu ?? [] as $categoria => $data)
                         <optgroup label="{{ $categoria }}">
-                            @foreach ($data['productos'] as $i => $p)
-                                <option value="{{ $categoria }}_{{ $i }}">
+                            @foreach ($data['productos'] as => $p)
+                                <option value="{{ $p['id'] ?? $loop->index }}">
                                     {{ $p['nombre'] }}
                                 </option>
                             @endforeach
@@ -76,3 +76,13 @@
     </div>
 
 </div>
+
+<script>
+function actualizarActionForm(id) {
+
+    if (!id) return;
+    const form = document.getElementById('form-edit-menu');
+    let urlBase = "{{ route('encargado.menu.update', ':id') }}";
+    form.action = urlBase.replace(':id', id);
+}
+</script>

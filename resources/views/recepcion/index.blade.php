@@ -4,8 +4,8 @@
     </a>
 
     <div>
-        <a href="/">Pedidos</a>
-        <a href="/">Mesas</a>
+        <a href="{{ route('recepcion.index') }}">Pedidos</a>
+        <a href="{{ route('recepcion.index') }}">Mesas</a>
     </div>
 
     <div>
@@ -92,21 +92,21 @@
                             <button type="button">Ver detalle</button>
 
                             @if ($pedido['estado'] === 'Pendiente')
-                                <form method="POST" action="/pedidos/{{ $pedido['id'] }}/estado" style="display:inline">
+                                <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="estado" value="En preparación">
                                     <button type="submit">Marcar en preparación</button>
                                 </form>
 
-                                <form method="POST" action="/pedidos/{{ $pedido['id'] }}/estado" style="display:inline">
+                                <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="estado" value="Cancelado">
                                     <button type="submit">Cancelar</button>
                                 </form>
                             @elseif ($pedido['estado'] === 'Disponible')
-                                <form method="POST" action="/pedidos/{{ $pedido['id'] }}/estado" style="display:inline">
+                                <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="estado" value="Entregado">
@@ -175,7 +175,7 @@
             </div>
 
             <footer>
-                <a href="/"><!-- Icono -->Nuevo pedido</a>
+                <a href="{{ route('recepcion.pedidos.create') }}"><!-- Icono -->Nuevo pedido</a>
                 <button>Liberar mesa</button>
             </footer>
         </section>

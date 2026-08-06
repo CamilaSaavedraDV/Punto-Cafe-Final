@@ -4,9 +4,9 @@
     </a>
 
     <div>
-        <a href="/">Reportes</a>
-        <a href="/">Stock</a>
-        <a href="/">Menú</a>
+        <a href="{{ route('encargado.index') }}">Reportes</a>
+        <a href="{{ route('encargado.index') }}">Stock</a>
+        <a href="{{ route('encargado.menu') }}">Menú</a>
     </div>
 
     <div>

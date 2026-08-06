@@ -5,9 +5,9 @@
     </a>
 
     <nav>
-        <a href="/">Productos</a>
-        <a href="/">Mis pedidos</a>
-        <a href="/">Reportes</a>
+        <a href="{{ route('cliente.index') }}">Productos</a>
+        <a href="{{ route('cliente.mispedidos') }}">Mis pedidos</a>
+        <a href="{{ route('cliente.reportes') }}">Reportes</a>
     </nav>
 
     <div>
@@ -16,7 +16,7 @@
             Abierto ahora
         </span>
 
-        <a href="/">
+        <a href="{{ route('cliente.carrito') }}">
             <!-- Icono carrito -->
 
             @if (($totalItems ?? 0) > 0)
@@ -41,12 +41,12 @@
 <div>
     <div>
         <div>
-            <a href="/"><!-- Icono flecha costado --> Mi Carrito</a>
+            <a href="{{ route('cliente.index') }}"><!-- Icono flecha costado --> Mi Carrito</a>
             <p>Revisá tu pedido antes de continuar</p>
         </div>
 
         <div>
-@forelse ($carrito ?? [] as $idx => $item)
+            @forelse ($carrito ?? [] as $idx => $item)
                 <div>
                     <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}" class="carrito-item-img">
                         
@@ -57,7 +57,7 @@
                     </div>
 
                     <div>
-                        <form method="POST" action="/carrito" style="display:inline">
+                        <form method="POST" action="{{ route('cliente.carrito.update') }}" style="display:inline">
                             @csrf
                             <input type="hidden" name="idx" value="{{ $idx }}">
                             <input type="hidden" name="accion" value="restar">
@@ -66,14 +66,14 @@
 
                         <span>{{ $item['cantidad'] }}</span>
 
-                        <form method="POST" action="/carrito" style="display:inline">
+                        <form method="POST" action="{{ route('cliente.carrito.update') }}" style="display:inline">
                             @csrf
                             <input type="hidden" name="idx" value="{{ $idx }}">
                             <input type="hidden" name="accion" value="sumar">
                             <button type="submit"><!-- Icono sumar --></button>
                         </form>
 
-                        <form method="POST" action="/carrito" style="display:inline">
+                        <form method="POST" action="{{ route('cliente.carrito.update') }}" style="display:inline">
                             @csrf
                             <input type="hidden" name="idx" value="{{ $idx }}">
                             <input type="hidden" name="accion" value="eliminar">
@@ -108,7 +108,7 @@
 
                 @foreach ($carrito ?? [] as $item)
                     <div>
-                        <span>• {{ $item['nombre'] }}</span>
+                        <span>{{ $item['nombre'] }}</span>
                         <span>x{{ $item['cantidad'] }}</span>
                         <span>${{ number_format($item['precio'] * $item['cantidad'], 0, ',', '.') }}</span>
                     </div>
@@ -155,11 +155,8 @@
 
             <div class="carrito-seguro"><!-- Icono candado --> Tus datos están protegidos</div>
 
-            <form method="POST" action="/">
+            <form method="POST" action="{{ route('cliente.carrito.checkout') }}">
                 @csrf
-
-                <input type="hidden" name="accion" value="pagar">
-                    
                 <button type="submit" @disabled(empty($carrito))>
                     Pagar ahora
                 </button>

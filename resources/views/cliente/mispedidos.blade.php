@@ -8,9 +8,9 @@
         </div>
 
         <nav>
-            <a href="/">Productos</a>
-            <a href="/">Mis pedidos</a>
-            <a href="/">Reportes</a>
+            <a href="{{ route('cliente.index') }}">Productos</a>
+            <a href="{{ route('cliente.mispedidos') }}">Mis pedidos</a>
+            <a href="{{ route('cliente.reportes') }}">Reportes</a>
         </nav>
 
         <div>
@@ -21,7 +21,9 @@
             </div>
 
             <div>
-                <!-- Icono carrito -->
+                <a href="{{ route('cliente.carrito') }}">
+                    <!-- Icono carrito -->
+                </a>
             </div>
 
             <div>
@@ -161,8 +163,10 @@
             </div>
 
         
-            <div>
-                <button>Seguir comprando</button>
+            <div> 
+                <a href="{{ route('cliente.index') }}">
+                    <button>Seguir comprando</button>
+                </a>
             </div>
 
         </section>
@@ -180,7 +184,7 @@
                     Última actualización: hace 1 min
                 </p>
 
-                <button>
+                <button onclick="window.location.reload();">
                     Refrescar pedidos
                 </button>
 
@@ -190,7 +194,6 @@
             <div>
                 <!-- Icono cocinero -->
                 <h3>Te avisaremos cuando tu pedido esté listo para retirar</h3>
-
                 <p>Presentá tu número de pedido en caja para retirarlo. ¡Gracias!</p>
 
             </div>

@@ -1,14 +1,13 @@
 <nav>
-
-    <a href="/">
+    <a>
         <!-- Icono marca -->
         <span>PUNTO CAFÉ</span>
     </a>
 
     <div>
-        <a href="/">Productos</a>
-        <a href="/">Mis pedidos</a>
-        <a href="/">Reportes</a>
+        <a href="{{ route('cliente.index') }}">Productos</a>
+        <a href="{{ route('cliente.mispedidos') }}">Mis pedidos</a>
+        <a href="{{ route('cliente.reportes') }}">Reportes</a>
     </div>
 
     <div>
@@ -46,7 +45,7 @@
                     </div>
                 </aside>
 
-                <form action="/" method="POST" novalidate>
+                <form action="{{ route('cliente.reportes.store') }}" method="POST" novalidate>
                     @csrf
 
                     <div>

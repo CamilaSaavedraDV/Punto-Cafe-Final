@@ -4,8 +4,8 @@
     </a>
 
     <div>
-        <a href="/">Pedidos</a>
-        <a href="/">Mesas</a>
+        <a href="{{ route('recepcion.index') }}">Pedidos</a>
+        <a href="{{ route('recepcion.index') }}">Mesas</a>
     </div>
 
     <div>
@@ -70,21 +70,21 @@
                         </div>
 
                         <div>
-                            <form method="POST" action="/recepcion/carrito/restar" style="display:inline">
+                            <form method="POST" action="{{ route('recepcion.carrito.restar') style="display:inline">
                                 @csrf
                                 <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
-                                <button type="submit">−</button>
+                                <button type="submit"> <!-- Icono -->−</button>
                             </form>
 
                             <span>{{ $producto['cantidad'] }}</span>
 
-                            <form method="POST" action="/recepcion/carrito/sumar" style="display:inline">
+                            <form method="POST" action="{{ route('recepcion.carrito.sumar') }}" style="display:inline">
                                 @csrf
                                 <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
-                                <button type="submit">+</button>
+                                <button type="submit"><!-- Icono --> +</button>
                             </form>
 
-                            <form method="POST" action="/recepcion/carrito/eliminar" style="display:inline">
+                            <form method="POST" action="{{ route('recepcion.carrito.eliminar') }}" style="display:inline">
                                 @csrf
                                 <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
                                 <button type="submit">
@@ -105,10 +105,10 @@
 
             <section>
 
-               <form method="POST" action="/recepcion/pedidos">
+               <form method="POST" action="{{ route('recepcion.pedidos.store') }}">
                     @csrf
 
-                    <header>
+                    <header>    
                         <div>
                             <h2>Nueva orden</h2>
                             <span>Pedido #22</span>

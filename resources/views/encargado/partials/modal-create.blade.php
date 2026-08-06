@@ -2,7 +2,7 @@
     <div>
         <h2>Agregar nuevo producto</h2>
 
-        <form method="POST">
+        <form method="POST" action="{{ route('encargado.menu.store') }}">
             @csrf
 
             <div>

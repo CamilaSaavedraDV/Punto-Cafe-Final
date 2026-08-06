@@ -3,7 +3,7 @@
         <span>PUNTO CAFÉ</span> 
     </a>
 
-    <a href="/">
+    <a href="{{ route('admin.index') }}">
         Volver
     </a>
 </nav>
@@ -15,7 +15,7 @@
             <h1>Agregar empleado</h1>
         </header>
 
-            <form method="POST">
+            <form method="POST" action="{{ route('admin.store') }}">
                 @csrf
 
                 <div>

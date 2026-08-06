@@ -4,7 +4,7 @@
         <span>PUNTO CAFÉ</span>
     </a>
 
-    <a href="/">
+    <a href="{{ route('admin.index') }}">
         Volver
     </a>
 
@@ -17,7 +17,7 @@
             <h1>Editar empleado</h1>
         </header>
 
-        <form method="POST">
+        <form method="POST" action="{{ route('admin.update', $empleado['id']) }}">
             @csrf
             @method('PUT')
 
