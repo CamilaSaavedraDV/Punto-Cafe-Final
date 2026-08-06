@@ -1,177 +1,133 @@
+@extends('layouts.app')
+
+@section('content')
 <nav>
-    <a>
-        <i class="fa-solid fa-mug-hot"></i>
-        <span>PUNTO CAFÉ</span>
+    <a><i class="fa-solid fa-mug-hot"></i>
+        <span>PUNTO CAFÉ</span> 
     </a>
 
-    <div>
-        <a href="{{ route('recepcion.index') }}">Pedidos</a>
-        <a href="{{ route('recepcion.index') }}">Mesas</a>
-    </div>
-
-    <div>
-        <div>
-            <span><i class="fa-solid fa-circle text-success"></i></span>
-            <span>Abierto ahora</span>
-        </div>
-
-        <div>
-
-            <div><i class="fa-solid fa-circle-user fa-lg"></i></div>
-            <div>
-                <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Recepcionista' }}</span>
-                <span>{{ $usuarioLogueado['rol'] ?? 'RECEPCIONISTA' }}</span>
-            </div>
-
-        </div>
-    </div>
+    <a href="{{ route('admin.index') }}">
+        Volver
+    </a>
 </nav>
 
 <main>
-
-    <header>
-
-        <span><i class="fa-solid fa-cart-plus fa-2xl"></i></span>
-
-        <div>
-
-            <h1>Nuevo pedido</h1>
-            <p>Creá pedidos y despachalos automáticamente a cocina.</p>
-
-        </div>
-
-    </header>
-
     <section>
-        <section>
-            <header>
 
-                <h2> <i class="fa-solid fa-utensils"></i> Productos</h2>
+        <header>
+            <h1><i class="fa-solid fa-user-plus"></i>Agregar empleado</h1>
+        </header>
+
+            <form method="POST" action="{{ route('admin.store') }}">
+                @csrf
 
                 <div>
-                    <span><i class="fa-solid fa-magnifying-glass"></i></span>
-                    <input
-                        type="text"
-                        placeholder="Buscar productos..."
-                    >
-                </div>
-
-            </header>
-
-            <div>
-
-               @forelse ($productos ?? [] as $producto)
-                    <article>
-                        <img src="{{ $producto['imagen'] }}" alt="{{ $producto['nombre'] }}">
-
-                        <div>
-                            <h3>{{ $producto['nombre'] }}</h3>
-                            <p>{{ $producto['descripcion'] }}</p>
-                            <span>${{ number_format($producto['precio'], 0, ',', '.') }}</span>
-                        </div>
-
-                        <div>
-                            <form method="POST" action="{{ route('recepcion.carrito.restar') style="display:inline">
-                                @csrf
-                                <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
-                                <button type="submit"><i class="fa-solid fa-minus"></i></button>
-                            </form>
-
-                            <span>{{ $producto['cantidad'] }}</span>
-
-                            <form method="POST" action="{{ route('recepcion.carrito.sumar') }}" style="display:inline">
-                                @csrf
-                                <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
-                                <button type="submit"><i class="fa-solid fa-plus"></i></button>
-                            </form>
-
-                            <form method="POST" action="{{ route('recepcion.carrito.eliminar') }}" style="display:inline">
-                                @csrf
-                                <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
-                                <button type="submit">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </article>
-                @empty
-                    <div><i class="fa-solid fa-circle-info"></i> No hay productos disponibles.</div>
-                @endforelse
-
-            </div>
-
-        </section>
-
-        <aside>
-
-            <section>
-
-               <form method="POST" action="{{ route('recepcion.pedidos.store') }}">
-                    @csrf
-
-                    <header>    
-                        <div>
-                            <h2><i class="fa-solid fa-clipboard-check"></i>Nueva orden</h2>
-                            <span>Pedido #22</span>
-                        </div>
-
-                        <div>
-                            <h3><i class="fa-solid fa-pen">Observaciones</h3>
-                            <textarea name="observaciones" placeholder="El café sin azúcar...">{{ old('observaciones') }}</textarea>
-                        </div>
-                    </header>
+                    <label for="nombre">Nombre completo</label>
 
                     <div>
-                        @forelse ($orden ?? [] as $item)
-                            <article>
-                                <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}">
+                        <i class="fa-solid fa-user"></i>
 
-                                <div>
-                                    <h3>
-                                        {{ $item['nombre'] }}
-                                        x{{ $item['cantidad'] }}
-                                    </h3>
-
-                                    <p>{{ $item['descripcion'] }}</p>
-
-                                    <span>
-                                        ${{ number_format($item['precio'] * $item['cantidad'], 0, ',', '.') }}
-                                    </span>
-                                </div>
-                            </article>
-                        @empty
-                            <div><i class="fa-solid fa-basket-shopping">La orden no tiene productos agregados.</div>
-                        @endforelse
+                        <input 
+                        id="nombre"
+                        type="text" 
+                        name="nombre" 
+                        placeholder="Ingrese el nombre completo"
+                        value="{{ old('nombre') }}"
+                        >
                     </div>
+                </div>
 
-                    <footer>
-                        <div>
-                            <span>Subtotal</span>
-                            <span>${{ number_format($subtotal ?? 0, 0, ',', '.') }}</span>
-                        </div>
+                <div>
+                    <label for="puesto">Puesto</label>
 
-                        <div>
-                            <span>Consumo en local</span>
-                            <span>$0</span>
-                        </div>
+                    <div>
+                       <i class="fa-solid fa-briefcase"></i>
 
-                        <hr>
+                        <input 
+                        id="puesto"
+                        type="text" 
+                        name="puesto" 
+                        placeholder="Ingrese el puesto"
+                        value="{{ old('puesto') }}"
+                        >
+                    </div>
+                </div>
 
-                        <div>
-                            <div>
-                                <span>Total a pagar</span>
-                                <small><i class="fa-solid fa-credit-card">Pagado con Débito</small>
-                            </div>
+                <div>
+                    <label for="horario">Horario</label>
+                    <div>
+                        <i class="fa-regular fa-clock"></i>
 
-                            <span>${{ number_format($subtotal ?? 0, 0, ',', '.') }}</span>
-                        </div>
+                        <input 
+                        id="horario"
+                        type="text" 
+                        name="horario"
+                        placeholder="Ingrese el horario laboral"
+                        value="{{ old('horario') }}"
+                        >
+                    </div>
+                </div>
 
-                        <button type="submit" @disabled(empty($orden))><i class="fa-solid fa-paper-plane">Crear</button>
-                    </footer>
-                </form>
+                <div>
+                    <label for="email">Email de acceso</label>
+                    @error('email')
+                        <span>* {{ $message }}</span>
+                    @enderror
 
-            </section>
+                    <div>
+                        <i class="fa-solid fa-envelope"></i>
 
-        </aside>
+                        <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        placeholder="Email con el que va a iniciar sesión"
+                        value="{{ old('email') }}"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="rol">Rol en el sistema</label>
+                    @error('rol')
+                        <span>* {{ $message }}</span>
+                    @enderror
+
+                    <div>
+                        <i class="fa-solid fa-user-tag"></i>
+
+                        <select id="rol" name="rol">
+                            <option value="" disabled selected>Seleccioná un rol</option>
+                            <option value="ADMIN" @selected(old('rol') === 'ADMIN')>Admin</option>
+                            <option value="COCINERO" @selected(old('rol') === 'COCINERO')>Cocinero</option>
+                            <option value="RECEPCIONISTA" @selected(old('rol') === 'RECEPCIONISTA')>Recepcionista</option>
+                            <option value="ENCARGADO" @selected(old('rol') === 'ENCARGADO')>Encargado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password">Contraseña de acceso</label>
+                    @error('password')
+                        <span>* {{ $message }}</span>
+                    @enderror
+
+                    <div>
+                        <i class="fa-solid fa-lock"></i>
+
+                        <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        placeholder="Contraseña para iniciar sesión"
+                        >
+                    </div>
+                </div>
+
+                <button type="submit"> <i class="fa-solid fa-check"></i>Crear</button>
+
+            </form>
+
     </section>
 </main>
+@endsection

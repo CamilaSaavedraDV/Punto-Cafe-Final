@@ -2,45 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pedido;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PedidoController extends Controller
 {
-    public function index()
-    {
-        return view('pedido.index');
-    }
+    private array $etiquetaAEnum = [
+        'pendiente'       => 'pendiente',
+        'en_preparacion'  => 'en_preparacion',
+        'disponible'      => 'disponible',
+        'entregado'       => 'entregado',
+        'cancelado'       => 'cancelado',
+        'Pendiente'       => 'pendiente',
+        'En preparación'  => 'en_preparacion',
+        'Disponible'      => 'disponible',
+        'Entregado'       => 'entregado',
+        'Cancelado'       => 'cancelado',
+    ];
 
-    public function create()
+    public function updateStatus(Request $request, $id): RedirectResponse
     {
-        return view('pedido.create');
-    }
+        $request->validate([
+            'estado' => ['required', 'string'],
+        ], [
+            'required' => 'Este campo es obligatorio.',
+        ]);
 
-    public function store(Request $request)
-    {
-        return redirect()->route('pedido.index')
-            ->with('success', 'Pedido creado correctamente.');
-    }
+        $enviado = $request->input('estado');
+        $enum = $this->etiquetaAEnum[$enviado] ?? null;
 
-    public function show($id)
-    {
-        return view('pedido.show', compact('id'));
-    }
+        if (! $enum) {
+            return back()->with('error', 'Estado inválido.');
+        }
 
-    public function edit($id)
-    {
-        return view('pedido.edit', compact('id'));
-    }
+        try {
+            $pedido = Pedido::findOrFail($id);
+            $pedido->update(['estado' => $enum]);
 
-    public function update(Request $request, $id)
-    {
-        return redirect()->route('pedido.index')
-            ->with('success', 'Pedido actualizado correctamente.');
-    }
+            if (in_array($enum, ['entregado', 'cancelado'], true) && $pedido->mesa) {
+                $pedido->mesa->update(['estado' => 'libre']);
+            }
 
-    public function destroy($id)
-    {
-        return redirect()->route('pedido.index')
-            ->with('success', 'Pedido eliminado correctamente.');
+            return back()->with('success', 'Estado del pedido actualizado.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'No fue posible actualizar el pedido.');
+        }
     }
 }
