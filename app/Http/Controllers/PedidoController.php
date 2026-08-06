@@ -8,45 +8,54 @@ use Illuminate\Http\Request;
 
 class PedidoController extends Controller
 {
-    private array $etiquetaAEnum = [
-        'pendiente'       => 'pendiente',
-        'en_preparacion'  => 'en_preparacion',
-        'disponible'      => 'disponible',
-        'entregado'       => 'entregado',
-        'cancelado'       => 'cancelado',
-        'Pendiente'       => 'pendiente',
-        'En preparación'  => 'en_preparacion',
-        'Disponible'      => 'disponible',
-        'Entregado'       => 'entregado',
-        'Cancelado'       => 'cancelado',
+
+    private array $estadosPermitidos = [
+        'PENDIENTE',
+        'EN_PREPARACION',
+        'LISTO',
+        'ENTREGADO',
+        'CANCELADO'
     ];
+
+
 
     public function updateStatus(Request $request, $id): RedirectResponse
     {
-        $request->validate([
-            'estado' => ['required', 'string'],
+
+        $datos = $request->validate([
+
+            'estado' => [
+                'required',
+                'in:' . implode(',', $this->estadosPermitidos)
+            ]
+
         ], [
-            'required' => 'Este campo es obligatorio.',
+
+            'required' => 'Debe seleccionar un estado.',
+            'in' => 'El estado seleccionado no es válido.'
+
         ]);
 
-        $enviado = $request->input('estado');
-        $enum = $this->etiquetaAEnum[$enviado] ?? null;
 
-        if (! $enum) {
-            return back()->with('error', 'Estado inválido.');
-        }
 
-        try {
-            $pedido = Pedido::findOrFail($id);
-            $pedido->update(['estado' => $enum]);
+        $pedido = Pedido::findOrFail($id);
 
-            if (in_array($enum, ['entregado', 'cancelado'], true) && $pedido->mesa) {
-                $pedido->mesa->update(['estado' => 'libre']);
-            }
 
-            return back()->with('success', 'Estado del pedido actualizado.');
-        } catch (\Exception $e) {
-            return back()->with('error', 'No fue posible actualizar el pedido.');
-        }
+
+        $pedido->update([
+
+            'estado' => $datos['estado']
+
+        ]);
+
+
+
+        return back()
+            ->with(
+                'success',
+                'Estado del pedido actualizado correctamente.'
+            );
+
     }
+
 }

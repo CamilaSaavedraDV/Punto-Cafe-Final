@@ -2,157 +2,224 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Empleado;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class AdminController extends Controller
 {
-    private array $estados = ['activo', 'licencia', 'inactivo'];
-    private array $roles = ['ADMIN', 'COCINERO', 'RECEPCIONISTA', 'ENCARGADO'];
+    private array $roles = [
+        'ADMIN',
+        'COCINERO',
+        'RECEPCIONISTA',
+        'ENCARGADO'
+    ];
+
+    private array $estados = [
+        'activo',
+        'licencia',
+        'inactivo'
+    ];
 
     public function index(): View
     {
-        $empleados = Empleado::orderBy('nombre')->get();
-        $estados = $this->estados;
-        $usuarioLogueado = $this->usuarioLogueado();
+        $empleados = Usuario::whereIn('rol', $this->roles)
+            ->orderBy('nombre')
+            ->get();
 
-        return view('admin.index', compact('empleados', 'estados', 'usuarioLogueado'));
+        return view('admin.index', [
+            'empleados' => $empleados,
+            'estados' => $this->estados,
+            'usuarioLogueado' => $this->usuarioLogueado(),
+        ]);
     }
 
     public function create(): View
     {
-        return view('admin.create');
+        return view('admin.create', [
+            'roles' => $this->roles
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $datos = $request->validate([
-            'nombre'   => ['required', 'string', 'max:120'],
-            'puesto'   => ['required', 'string', 'max:80'],
-            'horario'  => ['required', 'string', 'max:80'],
-            'email'    => ['required', 'email', 'max:180', 'unique:users,email'],
-            'rol'      => ['required', 'in:' . implode(',', $this->roles)],
-            'password' => ['required', 'string', 'min:6'],
+
+            'nombre' => [
+                'required',
+                'string',
+                'max:120'
+            ],
+
+            'telefono' => [
+                'required',
+                'string',
+                'max:30'
+            ],
+
+            'direccion' => [
+                'nullable',
+                'string',
+                'max:200'
+            ],
+
+            'email' => [
+                'required',
+                'email',
+                'max:180',
+                'unique:usuario,email'
+            ],
+
+            'rol' => [
+                'required',
+                'in:' . implode(',', $this->roles)
+            ],
+
+            'password' => [
+                'required',
+                'string',
+                'min:6'
+            ],
+
         ], [
             'required' => 'Este campo es obligatorio.',
-            'unique'   => 'Ese email ya está registrado.',
-            'min'      => 'Tiene que tener al menos 6 caracteres.',
+            'unique' => 'Ese email ya está registrado.',
+            'min' => 'Tiene que tener al menos 6 caracteres.',
+
         ]);
 
-        try {
-            DB::transaction(function () use ($datos) {
-                $usuario = User::create([
-                    'nombre'   => $datos['nombre'],
-                    'email'    => $datos['email'],
-                    'password' => Hash::make($datos['password']),
-                    'rol'      => $datos['rol'],
-                ]);
 
-                Empleado::create([
-                    'user_id' => $usuario->id,
-                    'nombre'  => $datos['nombre'],
-                    'puesto'  => $datos['puesto'],
-                    'horario' => $datos['horario'],
-                    'estado'  => 'activo',
-                ]);
-            });
+        Usuario::create([
+            'nombre' => $datos['nombre'],
+            'telefono' => $datos['telefono'],
+            'direccion' => $datos['direccion'] ?? null,
+            'email' => $datos['email'],
+            'password' => Hash::make($datos['password']),
+            'rol' => $datos['rol'],
+            'estado' => 'activo',
 
-            return redirect()->route('admin.index')
-                ->with('success', 'Empleado creado correctamente.');
-        } catch (\Exception $e) {
-            return back()
-                ->withInput()
-                ->with('error', 'Ocurrió un error al guardar el registro.');
-        }
+        ]);
+
+        return redirect()
+            ->route('admin.index')
+            ->with('success', 'Empleado creado correctamente.');
     }
 
     public function edit($id): View
     {
-        $empleado = Empleado::with('usuario')->findOrFail($id);
+        $empleado = Usuario::whereIn('rol', $this->roles)
+            ->findOrFail($id);
 
-        return view('admin.edit', compact('empleado'));
+        return view('admin.edit', [
+            'empleado' => $empleado,
+            'roles' => $this->roles,
+            'estados' => $this->estados
+        ]);
     }
 
     public function update(Request $request, $id): RedirectResponse
     {
-        $empleado = Empleado::with('usuario')->findOrFail($id);
+        $empleado = Usuario::findOrFail($id);
+
 
         $datos = $request->validate([
-            'nombre'   => ['required', 'string', 'max:120'],
-            'puesto'   => ['required', 'string', 'max:80'],
-            'horario'  => ['required', 'string', 'max:80'],
-            'email'    => ['nullable', 'email', 'max:180', 'unique:users,email,' . optional($empleado->usuario)->id],
-            'rol'      => ['nullable', 'in:' . implode(',', $this->roles)],
-            'password' => ['nullable', 'string', 'min:6'],
+
+            'nombre' => [
+                'required',
+                'string',
+                'max:120'
+            ],
+
+            'telefono' => [
+                'required',
+                'string',
+                'max:30'
+            ],
+
+            'direccion' => [
+                'nullable',
+                'string',
+                'max:200'
+            ],
+
+            'email' => [
+                'required',
+                'email',
+                'max:180',
+                'unique:usuario,email,' . $empleado->id_usuario . ',id_usuario'
+            ],
+
+            'rol' => [
+                'required',
+                'in:' . implode(',', $this->roles)
+            ],
+
+            'estado' => [
+                'required',
+                'in:' . implode(',', $this->estados)
+            ],
+
         ], [
+
             'required' => 'Este campo es obligatorio.',
-            'unique'   => 'Ese email ya está registrado.',
-            'min'      => 'Tiene que tener al menos 6 caracteres.',
+            'unique' => 'Ese email ya está registrado.',
+
         ]);
 
-        try {
-            DB::transaction(function () use ($empleado, $request, $datos) {
-                if ($request->filled('estado') && in_array($request->input('estado'), $this->estados, true)) {
-                    $datos['estado'] = $request->input('estado');
-                }
+        $empleado->update([
 
-                $empleado->update([
-                    'nombre'  => $datos['nombre'],
-                    'puesto'  => $datos['puesto'],
-                    'horario' => $datos['horario'],
-                    'estado'  => $datos['estado'] ?? $empleado->estado,
-                ]);
+            'nombre' => $datos['nombre'],
+            'telefono' => $datos['telefono'],
+            'direccion' => $datos['direccion'] ?? null,
+            'email' => $datos['email'],
+            'rol' => $datos['rol'],
+            'estado' => $datos['estado'],
 
-                if ($empleado->usuario) {
-                    $cambiosUsuario = [];
+        ]);
 
-                    if (!empty($datos['email'])) {
-                        $cambiosUsuario['email'] = $datos['email'];
-                    }
-                    if (!empty($datos['rol'])) {
-                        $cambiosUsuario['rol'] = $datos['rol'];
-                    }
-                    if ($request->filled('password')) {
-                        $cambiosUsuario['password'] = Hash::make($request->input('password'));
-                    }
+        if ($request->filled('password')) {
 
-                    if (!empty($cambiosUsuario)) {
-                        $empleado->usuario->update($cambiosUsuario);
-                    }
-                }
-            });
+            $empleado->update([
+                'password' => Hash::make($request->password)
+            ]);
 
-            return redirect()->route('admin.index')
-                ->with('success', 'Empleado actualizado correctamente.');
-        } catch (\Exception $e) {
-            return back()
-                ->withInput()
-                ->with('error', 'Ocurrió un error al actualizar el registro.');
         }
+
+        return redirect()
+            ->route('admin.index')
+            ->with('success', 'Empleado actualizado correctamente.');
     }
 
     public function destroy($id): RedirectResponse
     {
-        try {
-            Empleado::findOrFail($id)->delete();
+        $empleado = Usuario::findOrFail($id);
 
-            return redirect()->route('admin.index')
-                ->with('success', 'Empleado eliminado correctamente.');
-        } catch (\Exception $e) {
-            return back()->with('error', 'No fue posible eliminar el registro.');
+
+        if ($empleado->id_usuario === Auth::id()) {
+
+            return back()
+                ->with('error', 'No podés eliminar tu propio usuario.');
+
         }
+
+        $empleado->delete();
+
+        return redirect()
+            ->route('admin.index')
+            ->with('success', 'Empleado eliminado correctamente.');
     }
 
     private function usuarioLogueado(): array
     {
-        $u = Auth::user();
+        $usuario = Auth::user();
 
-        return ['nombre' => $u->nombre, 'rol' => $u->rol];
+
+        return [
+            'nombre' => $usuario?->nombre ?? 'Usuario',
+            'rol' => $usuario?->rol ?? null,
+        ];
     }
 }
