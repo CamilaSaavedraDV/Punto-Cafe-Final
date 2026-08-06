@@ -3,11 +3,10 @@
 @section('content')
 <nav>
     <a>
-        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
-    <a href="{{ route('login') }}"> 
+    <a href="/"> 
         Iniciar sesión
     </a>
 </nav>
@@ -20,7 +19,7 @@
             <p>Registrate para realizar pedidos</p>
         </div>
 
-        <form method="POST" action="{{ route('signup') }}" autocomplete="off">
+        <form method="POST" autocomplete="off">
             @csrf
 
             <div>
@@ -134,7 +133,7 @@
             </div>
 
             <div>
-                ¿Ya tenes cuenta? <a href="{{ route('login') }}">Iniciar sesión</a>
+                ¿Ya tenes cuenta? <a href="/">Iniciar sesión</a>
             </div>
 
         </form>

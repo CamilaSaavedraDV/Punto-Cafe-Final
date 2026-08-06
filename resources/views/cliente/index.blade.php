@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/cliente.css') }}">
+@endpush
+
 @section('content')
 <nav>
     <a>
@@ -164,7 +168,7 @@
         </div>
 
         <div>
-            <img src="{{ asset('assets/banner.jpg')}}" alt="Promo Mayo">
+            <img src="../assets/banner.jpeg" alt="Promo Mayo">
         </div>
 
         <div>

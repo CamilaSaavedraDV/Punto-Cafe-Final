@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/mispedidos.css') }}">
+@endpush
+
 @section('content')
 
 <header>

@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class Usuario extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected $table = 'usuarios';
 
     protected $fillable = [
         'nombre',
@@ -34,8 +35,14 @@ class User extends Authenticatable
         ];
     }
 
-    public function empleado()
+    public function pedidos(): HasMany
     {
-        return $this->hasOne(Empleado::class);
+        return $this->hasMany(Pedido::class, 'usuario_id');
     }
+
+    public function reportes(): HasMany
+    {
+        return $this->hasMany(Reporte::class, 'usuario_id');
+    }
+
 }

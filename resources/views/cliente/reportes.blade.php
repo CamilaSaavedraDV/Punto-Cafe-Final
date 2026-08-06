@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/reportes.css') }}">
+@endpush
+
 @section('content')
 <nav>
     <a>
