@@ -1,6 +1,9 @@
+@extends('layouts.app')
+
+@section('content')
 <nav>
     <a>
-        <!-- Icono marca --> 
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -12,12 +15,12 @@
 
     <div>
         <div>
-            <span> <!-- Icono circular verde --> </span>
+            <span><i class="fa-solid fa-circle text-success"></i></span>
             <span>Abierto ahora</span>
         </div>
 
         <div>
-            <div><!-- Icono usuario --></div>
+            <div><i class="fa-solid fa-circle-user fa-lg"></i></div>
 
             <div>
                 <span>
@@ -37,7 +40,7 @@
     <section>
 
         <header>
-            <span> <!-- Icono panel --> </span>
+            <span> <i class="fa-solid fa-users-gear fa-2xl"></i> </span>
 
             <div>
                 <h1>Empleados</h1>
@@ -78,7 +81,7 @@
                         
                         <td>
                             <a href="{{ route('admin.edit', $empleado['id']) }}">
-                                <!-- Icono editar -->
+                                <i class="fa-solid fa-pen-to-square"></i>
                             </a>
                         </td>
 
@@ -86,7 +89,7 @@
 
                     @empty
                     <tr>
-                        <td colspan="5">No hay empleados registrados.</td>
+                        <td colspan="5"><i class="fa-solid fa-circle-info"></i>No hay empleados registrados.</td>
                     </tr>
                 @endforelse
 
@@ -95,7 +98,7 @@
         </table>
 
         <footer>
-            <a href="{{ route('admin.create') }}"> <!-- Icono agregar --></a>
+            <a href="{{ route('admin.create') }}"> <i class="fa-solid fa-user-plus"></i></a>
 
         </footer>
 
@@ -123,3 +126,4 @@
     });
 
 </script>
+@endsection

@@ -1,6 +1,9 @@
+@extends('layouts.app')
+
+@section('content')
 <nav>
     <a>
-        <!-- Icono marca -->
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -12,10 +15,10 @@
 
     <div>
         <div>
-            <!-- Icono usuario -->
+            <i class="fa-solid fa-circle-user fa-lg"></i>
             <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
             <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
-            <!-- Icono desplegable -->
+            <i class="fa-solid fa-chevron-down"></i>
         </div>
     </div>
 
@@ -26,7 +29,7 @@
         <div>
             <div>
                 <div>
-                    <!-- Icono reporte -->
+                    <i class="fa-solid fa-comment-dots"></i>
                     <h1>Reportes</h1>
                     <p>Envianos tu consulta, sugerencia o incidencia</p>
                 </div>
@@ -35,12 +38,12 @@
             <div>
                 <aside>
                     <div>
-                        <!-- Emoji charla -->
+                        <i class="fa-solid fa-comments"></i>
                         <h2>Tu opinión nos importa</h2>
                     </div>
                     <p>Contanos cómo podemos mejorar tu experiencia en <strong>PUNTO CAFÉ</strong></p>
                     <div>
-                        <!-- Icono check -->
+                        <i class="fa-solid fa-shield-halved"></i>
                         <p>Tus datos están protegidos y serán usados únicamente para responderte.</p>
                     </div>
                 </aside>
@@ -55,7 +58,7 @@
                         @enderror
 
                         <div>
-                            <!-- Icono persona -->
+                            <i class="fa-solid fa-user"></i>
                             <input 
                                 type="text" 
                                 id="nombre" 
@@ -73,7 +76,7 @@
                         @enderror
 
                         <div>
-                            <!-- Icono persona -->
+                            <i class="fa-solid fa-user"></i>
                             <input 
                                 type="text" 
                                 id="apellido" 
@@ -91,7 +94,7 @@
                         @enderror
                         
                         <div>
-                            <!-- Icono mail -->
+                            <i class="fa-solid fa-envelope"></i>
                             <input 
                                 type="email" 
                                 id="email" 
@@ -108,7 +111,7 @@
                             <span>* {{ $message }}</span>
                         @enderror
                         <div>
-                            <!-- Icono mensaje -->
+                            <i class="fa-solid fa-pen-to-square"></i>
                             <textarea 
                                 id="reporte" 
                                 name="reporte" 
@@ -119,7 +122,7 @@
                     </div>
 
                     <button type="submit">
-                        <!-- Icono envio --> Enviar reporte
+                        <i class="fa-solid fa-paper-plane"></i> Enviar reporte
                     </button>
                 </form>
             </div>
@@ -128,7 +131,7 @@
 
     <footer>
         <div>
-            <!-- Icono auriculares -->
+            <i class="fa-solid fa-headset fa-2xl"></i>
             <div>
                 <h3>¿Necesitas ayuda inmediata?</h3>
                 <p>Contactanos por nuestras redes o escribinos a <a href="mailto:puntocafe@gmail.com">puntocafe@gmail.com</a></p>
@@ -136,3 +139,4 @@
         </div>
     </footer>
 </main>
+@endsection

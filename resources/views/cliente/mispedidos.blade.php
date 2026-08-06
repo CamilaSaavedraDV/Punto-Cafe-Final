@@ -1,8 +1,12 @@
+@extends('layouts.app')
+
+@section('content')
+
 <header>
     <div>
         <div>
             <a>
-                <!-- Icono marca -->
+                <i class="fa-solid fa-mug-hot"></i>
                 <span>PUNTO CAFÉ</span>
             </a>
         </div>
@@ -15,25 +19,25 @@
 
         <div>
             <div>
-                <!-- Icono estado -->
+                <i class="fa-solid fa-circle text-success"></i>
                 <span>Abierto ahora</span>
 
             </div>
 
             <div>
                 <a href="{{ route('cliente.carrito') }}">
-                    <!-- Icono carrito -->
+                    <i class="fa-solid fa-cart-shopping"></i>
                 </a>
             </div>
 
             <div>
-                <!-- Icono usuario -->
+                <i class="fa-solid fa-circle-user fa-lg"></i>
 
                 <div>
                     <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
                     <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}
 
-                    <!-- Icono desplegable -->
+                    <i class="fa-solid fa-chevron-down"></i>
                 </div>
 
             </div>
@@ -47,7 +51,7 @@
         <section>
 
             <div>
-                <!-- Icono pedidos -->
+                <i class="fa-solid fa-clock-rotate-left fa-2xl"></i>
 
                 <div>
 
@@ -86,11 +90,11 @@
                     </div>
 
                     <div>
-                        <p><!-- Icono ubicación -->
+                        <p><i class="fa-solid fa-location-dot"></i>
                             Consumo en local - Mesa 5
                         </p>
 
-                        <p><!-- Icono reloj -->
+                        <p><i class="fa-regular fa-clock"></i>
                             Hace 3 min
                         </p>
 
@@ -98,23 +102,21 @@
 
                     <div>
 
-                        <span><!-- Icono advertencia -->
+                        <span><i class="fa-solid fa-circle-info"></i>
                             Disponible cuando esté entregado
                         </span>
 
                         <div>
 
-                            <button>Ver detalle</button>
+                            <button><i class="fa-solid fa-eye"></i>Ver detalle</button>
 
                             <button disabled>
-                                <!-- Icono repetir -->
+                                <i class="fa-solid fa-rotate-right"></i>
                                 Comprar de nuevo
                             </button>
 
                         </div>
-
                     </div>
-
                 </article>
 
             
@@ -134,11 +136,11 @@
                     </div>
 
                     <div>
-                        <p><!-- Icono retiro -->
+                        <p><i class="fa-solid fa-bag-shopping"></i>
                             Retiro en local
                         </p>
 
-                        <p><!-- Icono reloj -->
+                        <p><i class="fa-regular fa-clock"></i>
                             Hace 3 días
                         </p>
 
@@ -147,10 +149,10 @@
                     <div>
                         <div>
 
-                            <button> Ver detalle</button>
+                            <button><i class="fa-solid fa-eye"></i> Ver detalle</button>
 
                             <button>
-                                <!-- Icono repetir -->
+                                <i class="fa-solid fa-rotate-right"></i>
                                 Comprar de nuevo
                             </button>
 
@@ -165,7 +167,7 @@
         
             <div> 
                 <a href="{{ route('cliente.index') }}">
-                    <button>Seguir comprando</button>
+                    <button><i class="fa-solid fa-store"></i>Seguir comprando</button>
                 </a>
             </div>
 
@@ -173,18 +175,19 @@
 
         <aside>
             <div>
-                <!-- Icono pedidos -->
+                <i class="fa-solid fa-receipt fa-2xl"></i>
 
                 <h2>
                     Tenés 3 pedidos realizados
                 </h2>
 
                 <p>
-                    <!-- Icono reloj -->
+                    <i class="fa-regular fa-clock"></i>
                     Última actualización: hace 1 min
                 </p>
 
                 <button onclick="window.location.reload();">
+                    <i class="fa-solid fa-rotate"></i>
                     Refrescar pedidos
                 </button>
 
@@ -192,7 +195,7 @@
             </div>
 
             <div>
-                <!-- Icono cocinero -->
+                <i class="fa-solid fa-kitchen-set"></i>
                 <h3>Te avisaremos cuando tu pedido esté listo para retirar</h3>
                 <p>Presentá tu número de pedido en caja para retirarlo. ¡Gracias!</p>
 
@@ -201,3 +204,4 @@
         </aside>
     </div>
 </main>
+@endsection

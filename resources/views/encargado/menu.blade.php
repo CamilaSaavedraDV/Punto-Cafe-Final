@@ -1,5 +1,10 @@
+@extends('layouts.app')
+
+@section('content')
+
 <nav>
     <a>
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -11,13 +16,13 @@
 
     <div>
         <span>
-            <span><!-- Icono estado --></span>
+            <span><i class="fa-solid fa-circle text-success"></i></span>
             Abierto ahora
         </span>
 
         <div>
 
-            <div><!-- Icono usuario --></div>
+            <div><i class="fa-solid fa-circle-user fa-lg"></i></div>
 
             <div>
                 <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Encargado' }}</span>
@@ -30,7 +35,7 @@
 <main>
     <section>
         <header>
-            <span><!-- Icono menú --></span>
+            <span><i class="fa-solid fa-book-open fa-2xl"></i></span>
             <div>
                 <h2>Menú</h2>
                 <p>Mantené actualizado el menú con sus precios.</p>
@@ -43,7 +48,7 @@
         @foreach ($menu ?? [] as $categoria => $data)
             <section>
                 <header>
-                    <span><!-- Icono categoría --></span>
+                    <span><i class="fa-solid fa-layer-group"></i></span>
                     <h3>{{ $categoria }}</h3>
                 </header>
 
@@ -69,7 +74,7 @@
 
         <div>
 
-            <span><!-- Icono información --></span>
+            <span><i class="fa-solid fa-circle-info"></i></span>
 
             <div>
                 <h3>Recordá mantener el menú actualizado</h3>
@@ -79,13 +84,13 @@
         </div>
 
         <button onclick="abrirModal('modal-edit')">
-            Actualizar menú
+           <i class="fa-solid fa-pen-to-square"></i> Actualizar menú
         </button>
 
     </section>
 
     <button onclick="abrirModal('modal-create')">
-        Agregar producto
+        <i class="fa-solid fa-plus"></i> Agregar producto
     </button>
 
 </main>
@@ -112,3 +117,4 @@ document.querySelectorAll("[id^='modal-']").forEach(modal => {
     });
 });
 </script>
+@endsection

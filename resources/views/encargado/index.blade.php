@@ -1,5 +1,9 @@
+@extends('layouts.app')
+
+@section('content')
 <nav>
     <a>
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -11,13 +15,13 @@
 
     <div>
         <div>
-            <span><!-- Icono estado --></span>
+            <span><i class="fa-solid fa-circle text-success"></i></span>
             <span>Abierto ahora</span>
         </div>
 
         <div>
             <div>
-                <!-- Icono usuario -->
+                <i class="fa-solid fa-circle-user fa-lg"></i>   
             </div>
 
             <div>
@@ -32,22 +36,18 @@
     <section>
         <header>
 
-            <span><!-- Icono reportes --></span>
+            <span><i class="fa-solid fa-clipboard-list"></span>
             <div>
 
                 <h1>Reportes</h1>
-
                 <div>
                     <span>
-                        <span><!-- Icono --></span>
-                        Leído
+                        <i class="fa-solid fa-envelope-open text-muted"></i> Leído
                     </span>
 
                     <span>
-                        <span><!-- Icono --></span>
-                        Pendiente
+                        <i class="fa-solid fa-envelope text-warning"></i> Pendiente
                     </span>
-
                 </div>
             </div>
         </header>
@@ -58,10 +58,10 @@
                 <article>
                     <header>
                         <div>
-                            <!-- Icono usuario -->
+                            <i class="fa-solid fa-user"></i>
                         </div>
 
-                        <span class="{{ $reporte['estado'] }}"></span>
+                        <span class="{{ $reporte['estado'] }}"><i class="fa-solid fa-circle"></i></span>
                     </header>
 
                     <h2>{{ $reporte['nombre'] }}</h2>
@@ -70,17 +70,17 @@
 
                     <footer>
                         <button type="button" onclick="toggleEmail({{ $loop->index }})">
-                            Contactar
+                           <i class="fa-solid fa-paper-plane"></i> Contactar
                         </button>
 
                         <span id="email-{{ $loop->index }}" style="display:none">
-                            <!-- Icono email -->
+                            <i class="fa-solid fa-envelope"></i>
                             {{ $reporte['email'] }}
                         </span>
                     </footer>
                 </article>
             @empty
-                <div>No hay reportes para mostrar.</div>
+                <div><i class="fa-solid fa-inbox"></i>No hay reportes para mostrar.</div>
             @endforelse
         </div>
 
@@ -90,7 +90,7 @@
         <section>
             <div>
 
-                <span><!-- Icono aviso --></span>
+                <span><i class="fa-solid fa-lightbulb"></i></span>
 
                 <div>
                     <h2>Recordá responder todos los reportes</h2>
@@ -104,13 +104,13 @@
             <header>
 
                 <div>
-                    <span><!-- Icono stock --></span>
+                    <span><i class="fa-solid fa-boxes-stacked"></i></span>
                     <h2>Stock general</h2>
                 </div>
 
                 <div>
 
-                    <span><!-- Icono búsqueda --></span>
+                    <span><i class="fa-solid fa-magnifying-glass"></i></span>
                     <input
                         type="text"
                         placeholder="Buscar productos..."
@@ -125,7 +125,7 @@
                 @forelse ($stock ?? [] as $item)
                     <article>
                         <div>
-                            <span><!-- Icono producto --></span>
+                            <span><i class="fa-solid fa-box"></span>
 
                             <div>
                                 <h3>{{ $item['nombre'] }}</h3>
@@ -135,7 +135,7 @@
 
                         <div>
                             <button type="button">
-                                <!-- Icono editar -->
+                                <i class="fa-solid fa-pen"></i>
                             </button>
 
                             <span class="{{ match($item['nivel']) {
@@ -154,7 +154,7 @@
                         </div>
                     </article>
                 @empty
-                    <div>No hay items en el stock.</div>
+                    <div><i class="fa-solid fa-circle-info"></i>No hay items en el stock.</div>
                 @endforelse
 
             </div>
@@ -162,7 +162,7 @@
             <footer>
 
                 <button>
-                    Actualizar
+                    <i class="fa-solid fa-rotate-right">Actualizar
                 </button>
 
             </footer>
@@ -184,3 +184,4 @@ function toggleEmail(i) {
 
 }
 </script>
+@endsection

@@ -1,6 +1,9 @@
+@extends('layouts.app')
+
+@section('content')
 <header>
     <a>
-        <!-- Icono marca -->
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -12,12 +15,12 @@
 
     <div>
         <span>
-            <!-- Icono circular verde -->
+            <i class="fa-solid fa-circle text-success"></i>
             Abierto ahora
         </span>
 
         <a href="{{ route('cliente.carrito') }}">
-            <!-- Icono carrito -->
+            <i class="fa-solid fa-cart-shopping"></i>
 
             @if (($totalItems ?? 0) > 0)
                 <span>{{ $totalItems }}</span>
@@ -26,14 +29,14 @@
         </a>
 
         <div>
-            <!-- Icono usuario -->
+            <i class="fa-solid fa-circle-user fa-lg"></i>
 
             <div>
                 <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
                 <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
             </div>
 
-            <!-- Icono flecha abajo -->
+            <i class="fa-solid fa-chevron-down"></i>
         </div>
     </div>
 </header>
@@ -41,7 +44,7 @@
 <div>
     <div>
         <div>
-            <a href="{{ route('cliente.index') }}"><!-- Icono flecha costado --> Mi Carrito</a>
+            <a href="{{ route('cliente.index') }}"><i class="fa-solid fa-arrow-left"></i> Mi Carrito</a>
             <p>Revisá tu pedido antes de continuar</p>
         </div>
 
@@ -61,7 +64,7 @@
                             @csrf
                             <input type="hidden" name="idx" value="{{ $idx }}">
                             <input type="hidden" name="accion" value="restar">
-                            <button type="submit"><!-- Icono restar --></button>
+                            <button type="submit"><i class="fa-solid fa-minus"></i></button>
                         </form>
 
                         <span>{{ $item['cantidad'] }}</span>
@@ -70,38 +73,38 @@
                             @csrf
                             <input type="hidden" name="idx" value="{{ $idx }}">
                             <input type="hidden" name="accion" value="sumar">
-                            <button type="submit"><!-- Icono sumar --></button>
+                            <button type="submit"><i class="fa-solid fa-plus"></i></button>
                         </form>
 
                         <form method="POST" action="{{ route('cliente.carrito.update') }}" style="display:inline">
                             @csrf
                             <input type="hidden" name="idx" value="{{ $idx }}">
                             <input type="hidden" name="accion" value="eliminar">
-                            <button type="submit"><!-- Icono eliminar --></button>
+                            <button type="submit"><i class="fa-solid fa-trash-can"></i></button>
                         </form>
                     </div>
                 </div>
             @empty
-                <div>Tu carrito está vacío</div>
+                <div><div><i class="fa-solid fa-basket-shopping"></i>Tu carrito está vacío</div>
             @endforelse
         </div>
 
         <div>
-            <span><!-- Icono entrega --></span>
+            <span><i class="fa-solid fa-truck-fast"></i></span>
 
             <div>
                 <div>Opciones de entrega</div>
                 <div>Delivery en 30 - 45 min · Retiro en local · Consumo en local</div>
             </div>
 
-            <button> <!-- Icono¿¿ --> Cambiar</button>
+            <button> <i class="fa-solid fa-pen"></i> Cambiar</button>
         </div>
     </div>
 
     <div>
         <div>
             <div>
-                <span><!-- Icono resumen --></span> Resumen del pedido
+                <span><i class="fa-solid fa-receipt"></i></span> Resumen del pedido
             </div>
 
             <div>
@@ -153,7 +156,7 @@
                 </div>
             </div>
 
-            <div class="carrito-seguro"><!-- Icono candado --> Tus datos están protegidos</div>
+            <div class="carrito-seguro"><i class="fa-solid fa-shield-halved"></i>Tus datos están protegidos</div>
 
             <form method="POST" action="{{ route('cliente.carrito.checkout') }}">
                 @csrf
@@ -173,7 +176,7 @@
     <div id="modal-confirmado" style="display:flex">
         <div>
             <div>
-                <!-- Icono -->
+                <i class="fa-solid fa-circle-check fa-3x text-success"></i>
             </div>
 
             <h2>¡Pedido confirmado!</h2>
@@ -203,7 +206,7 @@
 
             <a href="/mis-pedidos">
                 <button type="button" onclick="cerrarModal('modal-confirmado')">
-                    Ver mis pedidos
+                    <i class="fa-solid fa-list-check"></i>Ver mis pedidos
                 </button>
             </a>
 
@@ -217,3 +220,4 @@
         document.getElementById(id).style.display = 'none';
     }
 </script>
+@endsection

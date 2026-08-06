@@ -1,6 +1,9 @@
+@extends('layouts.app')
+
+@section('content')
 <nav>
     <a>
-        <!-- Icono marca -->
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -14,14 +17,14 @@
     <div>
 
         <span>
-            <!-- Icono estado -->
+            <i class="fa-solid fa-circle text-success"></i>
             Abierto ahora
         </span>
 
 
         <a href="{{ route('cliente.carrito') }}">
 
-            <!-- Icono carrito -->
+           <i class="fa-solid fa-cart-shopping"></i>
 
             @if (($totalItems ?? 0) > 0)
                 <span>{{ $totalItems }}</span>
@@ -30,12 +33,12 @@
         </a>
 
         <div>
-            <!-- Icono usuario -->
+            <i class="fa-solid fa-circle-user fa-lg"></i>
 
             <span> Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>   
             <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
 
-            <!-- Icono desplegable -->
+            <i class="fa-solid fa-chevron-down"></i>
         </div>
     </div>
 </nav>
@@ -49,7 +52,7 @@
                 @foreach ($categorias as $cat)
 
                     <li>
-                        <!-- Icono categoría -->
+                        <i class="fa-solid fa-border-all"></i>
                         {{ $cat }}
                     </li>
                 @endforeach
@@ -72,7 +75,7 @@
         </div>
 
         <div>
-            <!-- Icono promoción -->
+            <i class="fa-solid fa-gift fa-2xl"></i>
 
             <h3>
                 ¡Invitá a tus amigos!
@@ -80,14 +83,14 @@
 
             <p>Compartí <strong>PUNTO CAFÉ</strong> y ganaté descuentos exclusivos.</p>
 
-            <button>Invitar ahora</button>
+            <button><i class="fa-solid fa-share-nodes"></i>Invitar ahora</button>
 
         </div>
 
         <div>
 
             <h2>
-                <!-- Icono reloj -->
+                <i class="fa-regular fa-clock"></i>
 
                 Horario del local
 
@@ -106,7 +109,7 @@
 
         <div>
             <div>
-                <!-- Icono búsqueda -->
+                <i class="fa-solid fa-magnifying-glass"></i>
 
                 <input 
                     type="text"
@@ -149,7 +152,7 @@
                             <input type="hidden" name="descripcion" value="{{ $p['descripcion'] }}">
                             <input type="hidden" name="imagen" value="{{ $p['imagen'] }}">
 
-                            <button type="submit">Agregar <!-- Icono agregar --></button>
+                            <button type="submit">Agregar <i class="fa-solid fa-plus"></i></button>
                         </form>
                     </div>
                 @endforeach
@@ -166,28 +169,28 @@
 
         <div>
             <div>
-                <!-- Icono delivery -->
+                <i class="fa-solid fa-motorcycle"></i>
                 <h3>Delivery rápido</h3>
                 <p>Recibí tu pedido en 30 - 45 min</p>
 
             </div>
 
             <div>
-                <!-- Icono retiro -->
+                <i class="fa-solid fa-bag-shopping"></i>
                 <h3>Para llevar</h3>
                 <p>Retirá tu pedido sin filas</p>
 
             </div>
 
             <div>
-                <!-- Icono pago -->
+                <i class="fa-solid fa-shield-halved"></i>
                 <h3>Pago seguro </h3>
                 <p>Múltiples métodos de pago</p>
 
             </div>
 
             <div>
-                <!-- Icono calidad -->
+                <i class="fa-solid fa-wheat-awn"></i>
                 <h3>Productos frescos</h3>
                 <p>Ingredientes de calidad todos los días</p>
 
@@ -212,3 +215,4 @@ function scrollCarrusel(dir) {
 }
 
 </script>
+@endsection

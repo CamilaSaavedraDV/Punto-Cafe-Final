@@ -1,6 +1,9 @@
-<nav>
+@extends('layouts.app')
 
+@section('content')
+<nav>
     <a>
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -13,7 +16,7 @@
 
         <div>
 
-            <span><!-- Icono estado --></span>
+            <span><i class="fa-solid fa-circle text-success"></i></span>
             <span>Abierto ahora</span>
 
         </div>
@@ -21,7 +24,7 @@
         <div>
 
             <div>
-                <!-- Icono usuario -->
+                <i class="fa-solid fa-circle-user fa-lg"></i>
             </div>
 
             <div>
@@ -48,7 +51,7 @@
 
         <header>
 
-            <h1>Cocina</h1>
+            <h1><i class="fa-solid fa-kitchen-set"></i>Cocina</h1>
             <p>Gestioná los pedidos y el stock de productos.</p>
 
         </header>
@@ -90,13 +93,13 @@
                         <div>
                             <h2>Pedido #{{ $pedido['id'] }}</h2>
                             <span>
-                                <!-- Icono mesa -->
+                                <i class="fa-solid fa-chair"></i>
                                 Mesa {{ $pedido['mesa'] }}
                             </span>
                         </div>
 
                         <div>
-                            <span>Hace {{ $pedido['creado_hace'] }}</span>
+                            <span><i class="fa-regular fa-clock"></i>Hace {{ $pedido['creado_hace'] }}</span>
 
                             <span class="{{ match($pedido['estado']) {
                                 'en_preparacion' => 'tag-prep',
@@ -111,7 +114,7 @@
 
                     <ul>
                         @foreach ($pedido['items'] as $item)
-                            <li>
+                            <li><i class="fa-solid fa-angle-right"></i>
                                 {{ $item['nombre'] }}
                                 <span>x{{ $item['cantidad'] }}</span>
                             </li>
@@ -153,7 +156,7 @@
                     </footer>
                 </article>
             @empty
-                <div>No hay pedidos pendientes en cocina.</div>
+                <div><i class="fa-solid fa-inbox"></i>No hay pedidos pendientes en cocina.</div>
             @endforelse
 
         </div>
@@ -164,7 +167,7 @@
 
                 Ver todos los pedidos
 
-                <span><!-- Icono --></span>
+                <span><i class="fa-solid fa-arrow-right"></i></span>
             </button>
         </footer>
     </section>
@@ -173,7 +176,7 @@
         <section>
             <header>
 
-                <h2>
+                <h2><i class="fa-solid fa-chart-pie"></i>
                     Resumen de pedidos
                 </h2>
 
@@ -184,25 +187,25 @@
                 <article>
                     <span>{{ $resumen['pendiente'] ?? 0 }}</span>
                     <span>Pendientes</span>
-                    <div><!-- Icono --></div>
+                    <div><i class="fa-solid fa-clock"></i></div>
                 </article>
 
                 <article>
                     <span>{{ $resumen['en_preparacion'] ?? 0 }}</span>
                     <span>En preparación</span>
-                    <div><!-- Icono --></div>
+                    <div><i class="fa-solid fa-fire"></i></div>
                 </article>
 
                 <article>
                     <span>{{ $resumen['disponible'] ?? 0 }}</span>
                     <span>Disponibles</span>
-                    <div><!-- Icono --></div>
+                    <div><i class="fa-solid fa-bell"></i></div>
                 </article>
 
                 <article>
                     <span>{{ $resumen['cancelado'] ?? 0 }}</span>
                     <span>Cancelados</span>
-                    <div><!-- Icono --></div>
+                    <div><i class="fa-solid fa-ban"></i></div>
                 </article>
 
             </div>
@@ -213,14 +216,17 @@
 
             <header>
 
-                <h2>
+                <h2><i class="fa-solid fa-boxes-stacked"></i>
                     Stock de productos
                 </h2>
 
-                <input
-                    type="text"
-                    placeholder="Buscar productos..."
-                >
+               <div>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input
+                        type="text"
+                        placeholder="Buscar productos..."
+                    >
+                </div>
 
             </header>
 
@@ -229,12 +235,12 @@
                 @forelse ($stock ?? [] as $producto)
                     <article>
                         <div>
-                            <span><!-- Icono --></span>
+                            <span><i class="fa-solid fa-box"></span>
                             <span>{{ $producto['nombre'] }}</span>
                         </div>
 
                         <div>
-                            <span>x{{ $producto['stock'] }}</span>
+                            <span><i class="fa-solid fa-xmark"></i>{{ $producto['stock'] }}</span>
 
                             @if ($producto['stock'] <= 10)
                                 <span class="nivel-critico">Stock crítico</span>
@@ -244,18 +250,18 @@
                                 <span class="nivel-ok">Buen nivel</span>
                             @endif
 
-                            <span><!-- Icono --></span>
+                            <span><i class="fa-solid fa-ellipsis-vertical"></i></span>
                         </div>
                     </article>
                 @empty
-                    <div>No hay productos para mostrar.</div>
+                    <div><i class="fa-solid fa-circle-info"></i>No hay productos para mostrar.</div>
                 @endforelse
             </div>
 
             <footer>
 
-                <button> <!-- Icono --> Ver todos los productos en stock
-                    <span><!-- Icono --></span>
+                <button> <i class="fa-solid fa-warehouse"></i> Ver todos los productos en stock
+                    <span><i class="fa-solid fa-arrow-right"></i></span>
                 </button>
 
             </footer>
@@ -263,3 +269,4 @@
         </section>
     </aside>
 </main>
+@endsection

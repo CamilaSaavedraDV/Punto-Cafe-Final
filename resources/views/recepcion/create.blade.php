@@ -1,5 +1,6 @@
 <nav>
     <a>
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -10,13 +11,13 @@
 
     <div>
         <div>
-            <span><!-- Icono estado --></span>
+            <span><i class="fa-solid fa-circle text-success"></i></span>
             <span>Abierto ahora</span>
         </div>
 
         <div>
 
-            <div><!-- Icono usuario --></div>
+            <div><i class="fa-solid fa-circle-user fa-lg"></i></div>
             <div>
                 <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Recepcionista' }}</span>
                 <span>{{ $usuarioLogueado['rol'] ?? 'RECEPCIONISTA' }}</span>
@@ -30,7 +31,7 @@
 
     <header>
 
-        <span><!-- Icono pedido --></span>
+        <span><i class="fa-solid fa-cart-plus fa-2xl"></i></span>
 
         <div>
 
@@ -45,10 +46,10 @@
         <section>
             <header>
 
-                <h2>Productos</h2>
+                <h2> <i class="fa-solid fa-utensils"></i> Productos</h2>
 
                 <div>
-                    <span><!-- Icono búsqueda --></span>
+                    <span><i class="fa-solid fa-magnifying-glass"></i></span>
                     <input
                         type="text"
                         placeholder="Buscar productos..."
@@ -73,7 +74,7 @@
                             <form method="POST" action="{{ route('recepcion.carrito.restar') style="display:inline">
                                 @csrf
                                 <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
-                                <button type="submit"> <!-- Icono -->−</button>
+                                <button type="submit"><i class="fa-solid fa-minus"></i></button>
                             </form>
 
                             <span>{{ $producto['cantidad'] }}</span>
@@ -81,20 +82,20 @@
                             <form method="POST" action="{{ route('recepcion.carrito.sumar') }}" style="display:inline">
                                 @csrf
                                 <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
-                                <button type="submit"><!-- Icono --> +</button>
+                                <button type="submit"><i class="fa-solid fa-plus"></i></button>
                             </form>
 
                             <form method="POST" action="{{ route('recepcion.carrito.eliminar') }}" style="display:inline">
                                 @csrf
                                 <input type="hidden" name="producto_id" value="{{ $producto['id'] ?? '' }}">
                                 <button type="submit">
-                                    <!-- Icono eliminar -->
+                                    <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </form>
                         </div>
                     </article>
                 @empty
-                    <div>No hay productos disponibles.</div>
+                    <div><i class="fa-solid fa-circle-info"></i> No hay productos disponibles.</div>
                 @endforelse
 
             </div>
@@ -110,12 +111,12 @@
 
                     <header>    
                         <div>
-                            <h2>Nueva orden</h2>
+                            <h2><i class="fa-solid fa-clipboard-check"></i>Nueva orden</h2>
                             <span>Pedido #22</span>
                         </div>
 
                         <div>
-                            <h3>Observaciones</h3>
+                            <h3><i class="fa-solid fa-pen">Observaciones</h3>
                             <textarea name="observaciones" placeholder="El café sin azúcar...">{{ old('observaciones') }}</textarea>
                         </div>
                     </header>
@@ -139,7 +140,7 @@
                                 </div>
                             </article>
                         @empty
-                            <div>La orden no tiene productos agregados.</div>
+                            <div><i class="fa-solid fa-basket-shopping">La orden no tiene productos agregados.</div>
                         @endforelse
                     </div>
 
@@ -159,13 +160,13 @@
                         <div>
                             <div>
                                 <span>Total a pagar</span>
-                                <small>Pagado con Débito</small>
+                                <small><i class="fa-solid fa-credit-card">Pagado con Débito</small>
                             </div>
 
                             <span>${{ number_format($subtotal ?? 0, 0, ',', '.') }}</span>
                         </div>
 
-                        <button type="submit" @disabled(empty($orden))>Crear</button>
+                        <button type="submit" @disabled(empty($orden))><i class="fa-solid fa-paper-plane">Crear</button>
                     </footer>
                 </form>
 

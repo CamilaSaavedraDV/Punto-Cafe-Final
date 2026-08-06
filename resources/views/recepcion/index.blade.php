@@ -1,5 +1,9 @@
+@extends('layouts.app')
+
+@section('content')
 <nav>
     <a>
+        <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
@@ -11,14 +15,14 @@
     <div>
         <div>
 
-            <span><!-- Icono estado --></span>
+            <span><i class="fa-solid fa-circle text-success"></i></span>
             <span>Abierto ahora</span>
 
         </div>
 
         <div>
             <div>
-                <!-- Icono usuario -->
+               <i class="fa-solid fa-circle-user fa-lg"></i>
             </div>
 
             <div>
@@ -33,6 +37,7 @@
 <main>
 
     <section>
+        <span><i class="fa-solid fa-cart-plus fa-2xl"></i></span>
 
         <header>
 
@@ -43,7 +48,7 @@
 
         <div>
 
-            <button>Todos <span>21</span></button>
+            <button>Todos<span>21</span></button>
             <button>Pendientes <span>1</span></button>
             <button>En preparación <span>1</span></button>
             <button>Disponibles <span>3</span></button>
@@ -59,13 +64,13 @@
                         <div>
                             <h2>Pedido #{{ $pedido['id'] }}</h2>
                             <span>
-                                <!-- Icono mesa -->
+                                <i class="fa-solid fa-chair"></i>
                                 {{ $pedido['mesa'] }}
                             </span>
                         </div>
 
                         <div>
-                            <span>{{ $pedido['tiempo'] }}</span>
+                            <span><i class="fa-regular fa-clock"></i>{{ $pedido['tiempo'] }}</span>
 
                             <span class="{{ match($pedido['estado']) {
                                 'En preparación' => 'tag-prep',
@@ -81,7 +86,7 @@
 
                     <ul>
                         @foreach ($pedido['items'] as $item)
-                            <li>{{ $item }}</li>
+                            <li><i class="fa-solid fa-angle-right"></i>{{ $item }}</li>
                         @endforeach
                     </ul>
 
@@ -117,14 +122,14 @@
                     </footer>
                 </article>
             @empty
-                <div>No hay pedidos registrados.</div>
+                <div><i class="fa-solid fa-inbox">No hay pedidos registrados.</div>
             @endforelse
         </div>
 
         <footer>
             <button type="button">
                 Ver todos los pedidos
-                <span><!-- Icono --></span>
+                <span><i class="fa-solid fa-arrow-right"></span>
             </button>
         </footer>
     </section>
@@ -132,19 +137,19 @@
     <aside>
         <section>
             <header>
-                <h2>Mesas</h2>
+                <h2><i class="fa-solid fa-chair"></i>Mesas</h2>
                 <p>Estado de las mesas del local.</p>
             </header>
 
             <div>
                 <span>
-                    <span><!-- Icono --></span> Libres
+                    <span><i class="fa-solid fa-circle text-success"></i></span> Libres
                 </span>
                 <span>
-                    <span><!-- Icono --></span> Esperando tomar pedido
+                    <span><i class="fa-solid fa-circle text-warning"></i></span> Esperando tomar pedido
                 </span>
                 <span>
-                    <span><!-- Icono --></span> Ocupadas
+                    <span><i class="fa-solid fa-circle text-danger"></i></span> Ocupadas
                 </span>
             </div>
 
@@ -152,7 +157,7 @@
                 @forelse ($mesas ?? [] as $mesa)
                     <article class="{{ $mesa['estado'] }}">
                         <div>
-                            <!-- Icono mesa -->
+                            <i class="fa-solid fa-chair"></i>
                         </div>
 
                         <h3>Mesa {{ $mesa['numero'] }}</h3>
@@ -166,18 +171,19 @@
                         </span>
 
                         @if (!empty($mesa['pedido']))
-                            <span>Pedido {{ $mesa['pedido'] }}</span>
+                            <span><i class="fa-solid fa-receipt"></i>Pedido {{ $mesa['pedido'] }}</span>
                         @endif
                     </article>
                 @empty
-                    <div>No hay mesas configuradas.</div>
+                    <div><i class="fa-solid fa-circle-info"></i>No hay mesas configuradas.</div>
                 @endforelse
             </div>
 
             <footer>
-                <a href="{{ route('recepcion.pedidos.create') }}"><!-- Icono -->Nuevo pedido</a>
+                <a href="{{ route('recepcion.pedidos.create') }}"><i class="fa-solid fa-plus"></i>>Nuevo pedido</a>
                 <button>Liberar mesa</button>
             </footer>
         </section>
     </aside>
 </main>
+@endsection

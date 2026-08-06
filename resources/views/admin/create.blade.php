@@ -1,5 +1,8 @@
+@extends('layouts.app')
+
+@section('content')
 <nav>
-    <a><!-- Icono marca --> 
+    <a><i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span> 
     </a>
 
@@ -12,7 +15,7 @@
     <section>
 
         <header>
-            <h1>Agregar empleado</h1>
+            <h1><i class="fa-solid fa-user-plus"></i>Agregar empleado</h1>
         </header>
 
             <form method="POST" action="{{ route('admin.store') }}">
@@ -22,7 +25,7 @@
                     <label for="nombre">Nombre completo</label>
 
                     <div>
-                        <!-- Icono -->
+                        <i class="fa-solid fa-user"></i>
 
                         <input 
                         id="nombre"
@@ -38,7 +41,7 @@
                     <label for="puesto">Puesto</label>
 
                     <div>
-                        <!-- Icono -->
+                       <i class="fa-solid fa-briefcase"></i>
 
                         <input 
                         id="puesto"
@@ -53,7 +56,7 @@
                 <div>
                     <label" for="horario">Horario</label>
                     <div>
-                        <!-- Icono -->
+                        <i class="fa-regular fa-clock"></i>
 
                         <input 
                         id="horario"
@@ -65,9 +68,10 @@
                     </div>
                 </div>
 
-                <button type="submit"> <!-- Icono -->Crear</button>
+                <button type="submit"> <i class="fa-solid fa-check"></i>Crear</button>
 
             </form>
 
     </section>
 </main>
+@endsection

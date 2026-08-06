@@ -1,12 +1,12 @@
 <div id="modal-create">
     <div>
-        <h2>Agregar nuevo producto</h2>
+        <h2><i class="fa-solid fa-square-plus"></i>Agregar nuevo producto</h2>
 
         <form method="POST" action="{{ route('encargado.menu.store') }}">
             @csrf
 
             <div>
-                <label for="nombre">Nombre</label>
+                <label for="nombre"><i class="fa-solid fa-tag"></i> Nombre</label>
                 <input
                     id="nombre"
                     type="text"
@@ -21,7 +21,7 @@
 
             <div>
 
-                <label for="categoria">Categoría</label>
+                <label for="categoria"><i class="fa-solid fa-folder"></i>Categoría</label>
 
                 <select id="categoria" name="categoria">
                     <option value="" disabled selected>Seleccioná una categoría</option>
@@ -36,7 +36,7 @@
 
             <div>
 
-                <label for="descripcion">Descripción</label>
+                <label for="descripcion"><i class="fa-solid fa-align-left"></i>Descripción</label>
 
                 <input
                     id="descripcion"
@@ -53,7 +53,7 @@
 
             <div>
 
-                <label for="precio">Precio</label>
+                <label for="precio"><i class="fa-solid fa-dollar-sign"></i>Precio</label>
 
                 <input
                     id="precio"
@@ -69,13 +69,13 @@
             </div>
 
             <button type="submit">
-                Crear
+                <i class="fa-solid fa-check"></i>Crear
             </button>
 
         </form>
 
         <button onclick="cerrarModal('modal-create')">
-            Cerrar
+            <i class="fa-solid fa-xmark"></i>Cerrar
         </button>
 
     </div>
