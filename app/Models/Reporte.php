@@ -25,4 +25,4 @@ class Reporte extends Model
     {
         return $this->belongsTo(Usuario::class, 'usuario_id');
     }
-}
+} 
