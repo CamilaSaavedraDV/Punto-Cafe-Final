@@ -12,7 +12,7 @@ use Illuminate\View\View;
 class AdminController extends Controller
 {
     private array $roles = [
-        'ADMIN',
+        'ADMINISTRADOR',
         'COCINERO',
         'RECEPCIONISTA',
         'ENCARGADO'
@@ -99,7 +99,7 @@ class AdminController extends Controller
             'email' => $datos['email'],
             'password' => Hash::make($datos['password']),
             'rol' => $datos['rol'],
-            'estado' => 'activo',
+            'estado' => 'activo',   
 
         ]);
 

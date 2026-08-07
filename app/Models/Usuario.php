@@ -11,15 +11,26 @@ class Usuario extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $table = 'usuarios';
+    protected $table = 'usuario';
+
+    protected $primaryKey = 'id_usuario';
+
+    public $incrementing = true;
+
+    protected $keyType = 'int';
+
+    public $timestamps = false;
 
     protected $fillable = [
         'nombre',
+        'apellido',
         'email',
         'password',
-        'rol',
         'telefono',
         'direccion',
+        'rol',
+        'estado',
+        'fecha_registro',
     ];
 
     protected $hidden = [

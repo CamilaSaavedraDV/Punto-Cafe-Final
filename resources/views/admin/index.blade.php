@@ -80,7 +80,7 @@
                         <td>{{ $empleado['horario'] }}</td>
                         
                         <td>
-                            <a href="{{ route('admin.edit', $empleado['id']) }}">
+                            <a href="{{ route('admin.edit', $usuario->id_usuario) }}">
                                 <i class="fa-solid fa-user-pen"></i>
                                 Editar
                             </a>

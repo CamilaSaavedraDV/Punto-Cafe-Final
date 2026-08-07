@@ -32,7 +32,7 @@ class AuthController extends Controller
         ]);
 
 
-        if (!Auth::attempt($credenciales, true)) {
+        if (!Auth::attempt($credenciales)) {
             return back()
                 ->withInput($request->only('email'))
                 ->with('error', 'Correo o contraseña incorrectos.');
@@ -73,12 +73,15 @@ class AuthController extends Controller
 
         $usuario = Usuario::create([
             'nombre' => $datos['nombre'],
+            'apellido' => $datos['apellido'],
             'telefono' => $datos['telefono'],
             'email' => $datos['email'],
             'direccion' => $datos['direccion'],
             'password' => Hash::make($datos['password']),
             'rol' => 'CLIENTE',
             'estado' => 'activo',
+            'fecha_registro' => now(),
+
         ]);
 
 
