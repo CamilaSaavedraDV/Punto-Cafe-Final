@@ -40,7 +40,9 @@ class CarritoController extends Controller
             ],
         ]);
 
-        $producto = Producto::where('activo', 1)->findOrFail($datos['producto_id']);
+        $producto = Producto::where('activo', 1)
+            ->where('stock', '>', 0)
+            ->findOrFail($datos['producto_id']);
         $carrito = session('carrito', []);
 
         if (isset($carrito[$producto->id])) {

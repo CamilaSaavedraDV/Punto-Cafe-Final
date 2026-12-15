@@ -41,63 +41,59 @@
                 </div>
 
                 <div class="filters">
-                    <button class="filter-btn active" type="button">Todos <span class="badge">2</span></button>
-                    <button class="filter-btn" type="button">Pendientes <span class="badge">1</span></button>
-                    <button class="filter-btn" type="button">En preparación <span class="badge">0</span></button>
-                    <button class="filter-btn" type="button">Disponibles <span class="badge">0</span></button>
-                    <button class="filter-btn" type="button">Entregados <span class="badge">1</span></button>
-                    <button class="filter-btn" type="button">Cancelados <span class="badge">0</span></button>
+                    <a class="filter-btn {{ $filtro ? '' : 'active' }}" href="{{ route('cliente.mispedidos') }}">Todos <span class="badge">{{ $totalPedidos }}</span></a>
+                    @foreach (['pendiente' => 'Pendientes', 'en_preparacion' => 'En preparación', 'disponible' => 'Disponibles', 'entregado' => 'Entregados', 'cancelado' => 'Cancelados'] as $estado => $etiqueta)
+                        <a class="filter-btn {{ $filtro === $estado ? 'active' : '' }}" href="{{ route('cliente.mispedidos', ['estado' => $estado]) }}">
+                            {{ $etiqueta }} <span class="badge">{{ $conteos[$estado] ?? 0 }}</span>
+                        </a>
+                    @endforeach
                 </div>
 
                 <div class="orders-list">
-                    <article class="order-card">
-                        <div class="order-top">
-                            <div>
-                                <h2 class="order-title">Pedido #21</h2>
-                                <span class="tag tag-pending">Pendiente</span>
+                    @forelse ($pedidos as $pedido)
+                        @php
+                            $estadoClase = match ($pedido->estado) {
+                                'en_preparacion' => 'tag-prep',
+                                'disponible' => 'tag-available',
+                                'entregado' => 'tag-delivered',
+                                'cancelado' => 'tag-cancelled',
+                                default => 'tag-pending',
+                            };
+                        @endphp
+                        <article class="order-card">
+                            <div class="order-top">
+                                <div>
+                                    <h2 class="order-title">Pedido #{{ $pedido->id }}</h2>
+                                    <span class="tag {{ $estadoClase }}">{{ ucfirst(str_replace('_', ' ', $pedido->estado)) }}</span>
+                                </div>
+                                <div class="order-right">
+                                    <span class="order-price">${{ number_format($pedido->total, 0, ',', '.') }}</span>
+                                    <span class="order-meta">{{ $pedido->detalles->sum('cantidad') }} productos</span>
+                                </div>
                             </div>
-                            <div class="order-right">
-                                <span class="order-price">$27.000</span>
-                                <span class="order-meta">3 productos</span>
+                            <div class="order-info-rows">
+                                <p class="order-detail-text">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    @if ($pedido->pedidoMesa?->mesa)
+                                        Consumo en local · Mesa {{ $pedido->pedidoMesa->mesa->numero }}
+                                    @else
+                                        {{ $pedido->origen === 'cliente' ? 'Retiro en local' : 'Mostrador' }}
+                                    @endif
+                                </p>
+                                <p class="order-detail-text"><i class="fa-regular fa-clock"></i> Hace {{ $pedido->created_at->diffForHumans(null, true) }}</p>
                             </div>
-                        </div>
-                        <div class="order-info-rows">
-                            <p class="order-detail-text"><i class="fa-solid fa-location-dot"></i> Consumo en local - Mesa 5</p>
-                            <p class="order-detail-text"><i class="fa-regular fa-clock"></i> Hace 3 min</p>
-                        </div>
-                        <div class="order-bottom">
-                            <span class="order-warning-text"><i class="fa-solid fa-circle-info"></i> Disponible cuando esté entregado</span>
-                            <div class="order-actions">
-                                <button class="btn-outline" type="button"><i class="fa-solid fa-eye"></i> Ver detalle</button>
-                                <button class="btn-outline" type="button" disabled><i class="fa-solid fa-rotate-right"></i> Comprar de nuevo</button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="order-card">
-                        <div class="order-top">
-                            <div>
-                                <h2 class="order-title">Pedido #13</h2>
-                                <span class="tag tag-delivered">Entregado</span>
-                            </div>
-                            <div class="order-right">
-                                <span class="order-price">$16.000</span>
-                                <span class="order-meta">2 productos</span>
-                            </div>
-                        </div>
-                        <div class="order-info-rows">
-                            <p class="order-detail-text"><i class="fa-solid fa-bag-shopping"></i> Retiro en local</p>
-                            <p class="order-detail-text"><i class="fa-regular fa-clock"></i> Hace 3 días</p>
-                        </div>
-                        <div class="order-bottom">
-                            <span class="order-warning-text"></span>
-                            <div class="order-actions">
-                                <button class="btn-outline" type="button"><i class="fa-solid fa-eye"></i> Ver detalle</button>
-                                <button class="btn-outline" type="button"><i class="fa-solid fa-rotate-right"></i> Comprar de nuevo</button>
-                            </div>
-                        </div>
-                    </article>
+                            <ul class="order-detail-text">
+                                @foreach ($pedido->detalles as $detalle)
+                                    <li>{{ $detalle->producto->nombre ?? 'Producto eliminado' }} × {{ $detalle->cantidad }}</li>
+                                @endforeach
+                            </ul>
+                        </article>
+                    @empty
+                        <p class="panel-subtitle">{{ $filtro ? 'No tenés pedidos con ese estado.' : 'Todavía no realizaste pedidos.' }}</p>
+                    @endforelse
                 </div>
+
+                {{ $pedidos->links() }}
 
                 <div class="center-footer-action">
                     <a class="btn-continue" href="{{ route('cliente.index') }}"><i class="fa-solid fa-store"></i> Seguir comprando</a>
@@ -106,13 +102,13 @@
 
             <aside class="info-sidebar">
                 <div>
-                    <div class="info-header"><i class="fa-solid fa-receipt info-emoji"></i><h2>Tenés 3 pedidos realizados</h2></div>
-                    <p class="info-desc"><i class="fa-regular fa-clock"></i> Última actualización: hace 1 min</p>
+                    <div class="info-header"><i class="fa-solid fa-receipt info-emoji"></i><h2>Tenés {{ $totalPedidos }} pedidos realizados</h2></div>
+                    <p class="info-desc"><i class="fa-regular fa-clock"></i> El listado muestra tus pedidos más recientes.</p>
                     <button class="btn-refresh" type="button" onclick="window.location.reload();"><i class="fa-solid fa-rotate"></i> Refrescar pedidos</button>
                 </div>
                 <div class="info-footer-illustration">
                     <i class="fa-solid fa-kitchen-set info-emoji"></i>
-                    <h3>Te avisaremos cuando tu pedido esté listo para retirar</h3>
+                    <h3>Seguí el estado de tu pedido desde esta pantalla</h3>
                     <p>Presentá tu número de pedido en caja para retirarlo. ¡Gracias!</p>
                 </div>
             </aside>

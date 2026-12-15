@@ -15,18 +15,27 @@ class ClienteController extends Controller
 {
     public function index(): View
     {
-        $productos = Producto::where('activo', 1)->orderBy('nombre')->get()->map(fn (Producto $p) => [
+        $productos = Producto::with('categoria')
+            ->where('activo', 1)
+            ->where('stock', '>', 0)
+            ->orderBy('nombre')
+            ->paginate(9)
+            ->withQueryString()
+            ->through(fn (Producto $p) => [
             'id'          => $p->id,
             'nombre'      => $p->nombre,
+            'categoria'   => $p->categoria?->nombre ?? 'Sin categoría',
             'descripcion' => $p->descripcion,
             'precio'      => $p->precio,
-            'imagen'      => asset('assets/' . $p->imagen),
-        ])->all();
+            'imagen'      => asset('assets/' . ($p->imagen ?: 'medialuna.jpg')),
+        ]);
 
 
         $categorias = Categoria::orderBy('nombre')
             ->pluck('nombre')
             ->all();
+
+        $precioMaximo = (int) (Producto::where('activo', 1)->where('stock', '>', 0)->max('precio') ?? 15000);
 
 
         $totalItems = collect(session('carrito', []))
@@ -36,6 +45,7 @@ class ClienteController extends Controller
         return view('cliente.index', [
             'productos'       => $productos,
             'categorias'      => $categorias,
+            'precioMaximo'    => $precioMaximo,
             'totalItems'      => $totalItems,
             'usuarioLogueado' => $this->usuarioLogueado(),
         ]);
@@ -58,7 +68,7 @@ class ClienteController extends Controller
             ->pluck('total', 'estado');
 
         $pedidos = (clone $base)
-            ->with('detalles.producto')
+            ->with(['detalles.producto', 'pedidoMesa.mesa'])
             ->when($filtro, fn ($q) => $q->where('estado', $filtro))
             ->orderByDesc('created_at')
             ->paginate(5)
@@ -83,37 +93,24 @@ class ClienteController extends Controller
     public function storeReporte(Request $request): RedirectResponse
     {
         $datos = $request->validate([
-            'mensaje' => [
-                'required',
-                'string',
-                'max:1000'
-            ],
+            'mensaje' => ['required', 'string', 'max:1000'],
         ], [
             'required' => 'Este campo es obligatorio.',
+            'max' => 'El reporte no puede superar los 1000 caracteres.',
         ]);
 
-        try {
+        $u = Auth::user();
 
-            $u = Auth::user();
+        Reporte::create([
+            'usuario_id' => $u->id_usuario,
+            'nombre' => $u->nombre,
+            'apellido' => $u->apellido,
+            'email' => $u->email,
+            'mensaje' => $datos['mensaje'],
+            'estado' => 'pendiente',
+        ]);
 
-            Reporte::create([
-                'usuario_id' => $u->id_usuario,
-                'nombre'     => $u->nombre,
-                'apellido'   => $u->apellido,
-                'email'      => $u->email,
-                'mensaje'    => $datos['mensaje'],
-                'estado'     => 'pendiente',
-            ]);
-
-            return back()
-                ->with('success', 'Gracias, tu reporte fue enviado.');
-
-        } catch (\Exception $e) {
-
-            return back()
-                ->withInput()
-                ->with('error', 'No fue posible enviar el reporte.');
-        }
+        return back()->with('success', 'Gracias, tu reporte fue enviado.');
     }
 
     private function usuarioLogueado(): array

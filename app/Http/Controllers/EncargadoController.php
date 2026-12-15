@@ -16,12 +16,13 @@ class EncargadoController extends Controller
     public function index(): View
     {
         $reportes = Reporte::orderByDesc('id')
-            ->get();
+            ->paginate(5, ['*'], 'reportes_page')
+            ->withQueryString();
 
 
         $stock = Producto::orderBy('nombre')
-            ->get()
-            ->map(function ($producto) {
+            ->paginate(5, ['*'], 'stock_page')
+            ->through(function ($producto) {
 
                 return [
                     'nombre' => $producto->nombre,
@@ -51,10 +52,11 @@ class EncargadoController extends Controller
         $productos = Producto::with('categoria')
             ->orderBy('categoria_id')
             ->orderBy('nombre')
-            ->get();
+            ->paginate(12)
+            ->withQueryString();
 
 
-        $menu = $productos->groupBy(function ($producto) {
+        $menu = $productos->getCollection()->groupBy(function ($producto) {
 
             return $producto->categoria->nombre ?? 'Sin categoría';
 
@@ -63,6 +65,8 @@ class EncargadoController extends Controller
 
         return view('encargado.menu', [
             'menu' => $menu,
+            'productos' => Producto::orderBy('nombre')->get(),
+            'paginadorProductos' => $productos,
             'categorias' => Categoria::all(),
             'usuarioLogueado' => $this->usuarioLogueado()
         ]);
@@ -83,13 +87,13 @@ class EncargadoController extends Controller
             'nombre' => [
                 'required',
                 'string',
-                'max:50'
+                'max:100'
             ],
 
             'descripcion' => [
                 'required',
                 'string',
-                'max:50'
+                'max:255'
             ],
 
             'precio' => [
@@ -106,7 +110,8 @@ class EncargadoController extends Controller
 
             'imagen' => [
                 'nullable',
-                'string'
+                'string',
+                'max:255'
             ]
 
         ]);
@@ -118,7 +123,7 @@ class EncargadoController extends Controller
             'nombre' => $datos['nombre'],
             'descripcion' => $datos['descripcion'],
             'precio' => $datos['precio'],
-            'imagen' => $datos['imagen'] ?? 'default.jpg',
+            'imagen' => $datos['imagen'] ?? 'medialuna.jpg',
             'stock' => $datos['stock'],
             'activo' => 1
 
@@ -144,13 +149,13 @@ class EncargadoController extends Controller
             'nombre' => [
                 'nullable',
                 'string',
-                'max:50'
+                'max:100'
             ],
 
             'descripcion' => [
                 'nullable',
                 'string',
-                'max:50'
+                'max:255'
             ],
 
             'precio' => [
@@ -173,12 +178,22 @@ class EncargadoController extends Controller
         ]);
 
 
-        $producto->update($datos);
+        $producto->update(array_filter($datos, fn ($valor) => $valor !== null));
 
 
         return redirect()
             ->route('encargado.menu')
             ->with('success','Producto actualizado.');
+    }
+
+    public function destroyProducto(int $id): RedirectResponse
+    {
+        $producto = Producto::findOrFail($id);
+        $producto->update(['activo' => false]);
+
+        return redirect()
+            ->route('encargado.menu')
+            ->with('success', 'Producto retirado del menú.');
     }
 
 

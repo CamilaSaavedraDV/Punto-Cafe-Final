@@ -1,30 +1,35 @@
 @extends('layouts.app')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/encargado.css') }}">
+@endpush
+
 @section('content')
-<nav>
-    <a>
+<nav class="enc-navbar">
+    <a class="enc-brand">
         <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
-    <div>
-        <a href="{{ route('encargado.index') }}">Reportes</a>
-        <a href="{{ route('encargado.index') }}">Stock</a>
+    <div class="enc-nav-links">
+        <a class="active" href="{{ route('encargado.index') }}">Reportes</a>
+        <a href="{{ route('encargado.index') }}#stock-general">Stock</a>
         <a href="{{ route('encargado.menu') }}">Menú</a>
     </div>
 
-    <div>
-        <div>
+    <div class="enc-navbar-right">
+        <div class="enc-status">
             <span><i class="fa-solid fa-circle text-success"></i></span>
             <span>Abierto ahora</span>
         </div>
+        @include('partials.logout')
 
-        <div>
-            <div>
+        <div class="enc-user-info">
+            <div class="enc-user-avatar">
                 <i class="fa-solid fa-circle-user fa-lg"></i>   
             </div>
 
-            <div>
+            <div class="enc-user-text">
                 <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Encargado' }}</span>
                 <span>{{ $usuarioLogueado['rol'] ?? 'ENCARGADO' }}</span>
             </div>
@@ -32,87 +37,92 @@
     </div>
 </nav>
 
-<main>
-    <section>
-        <header>
+<main class="enc-page">
+    <section class="enc-section">
+        <header class="enc-section-header">
 
-            <span><i class="fa-solid fa-clipboard-list"></span>
+            <span class="enc-section-icon"><i class="fa-solid fa-clipboard-list"></i></span>
             <div>
 
                 <h1>Reportes</h1>
-                <div>
-                    <span>
+                <div class="enc-legend">
+                    <span class="enc-legend-item">
+                        <i class="enc-dot enc-dot-green"></i>
                         <i class="fa-solid fa-envelope-open text-muted"></i> Leído
                     </span>
 
-                    <span>
+                    <span class="enc-legend-item">
+                        <i class="enc-dot enc-dot-blue"></i>
                         <i class="fa-solid fa-envelope text-warning"></i> Pendiente
                     </span>
                 </div>
             </div>
         </header>
 
-        <div>
+        <div class="enc-reportes-grid">
 
             @forelse ($reportes ?? [] as $reporte)
-                <article>
-                    <header>
-                        <div>
+                <article class="enc-reporte-card">
+                    <header class="enc-reporte-top">
+                        <div class="enc-reporte-avatar">
                             <i class="fa-solid fa-user"></i>
                         </div>
 
-                        <span class="{{ $reporte['estado'] }}"><i class="fa-solid fa-circle"></i></span>
+                        <span class="enc-estado-dot {{ $reporte['estado'] === 'atendido' ? 'estado-atendido' : 'estado-pendiente' }}" aria-label="{{ $reporte['estado'] }}"></span>
                     </header>
 
-                    <h2>{{ $reporte['nombre'] }}</h2>
+                    <h2 class="enc-reporte-nombre">{{ $reporte['nombre'] }}</h2>
 
-                    <p>{{ $reporte['mensaje'] }}</p>
+                    <p class="enc-reporte-mensaje">{{ $reporte['mensaje'] }}</p>
 
-                    <footer>
-                        <button type="button" onclick="toggleEmail({{ $loop->index }})">
+                    <footer class="enc-reporte-actions">
+                        <button class="btn-contactar" type="button" onclick="toggleEmail({{ $loop->index }})">
                            <i class="fa-solid fa-paper-plane"></i> Contactar
                         </button>
 
-                        <span id="email-{{ $loop->index }}" style="display:none">
+                        <span class="enc-email" id="email-{{ $loop->index }}" style="display:none">
                             <i class="fa-solid fa-envelope"></i>
                             {{ $reporte['email'] }}
                         </span>
                     </footer>
                 </article>
             @empty
-                <div><i class="fa-solid fa-inbox"></i>No hay reportes para mostrar.</div>
+                <div class="enc-empty"><i class="fa-solid fa-inbox"></i>No hay reportes para mostrar.</div>
             @endforelse
         </div>
 
+        {{ $reportes->links() }}
+
     </section>
 
-    <aside>
-        <section>
-            <div>
+    <aside class="enc-sidebar">
+        <section class="enc-aviso">
+            <div class="enc-aviso-izq">
 
-                <span><i class="fa-solid fa-lightbulb"></i></span>
+                <span class="enc-aviso-icon"><i class="fa-solid fa-lightbulb"></i></span>
 
                 <div>
-                    <h2>Recordá responder todos los reportes</h2>
+                    <h2 class="enc-aviso-titulo">Recordá responder todos los reportes</h2>
 
-                    <p>Es importante que los clientes se sientan escuchados para mejorar su experiencia.</p>
+                    <p class="enc-aviso-sub">Es importante que los clientes se sientan escuchados para mejorar su experiencia.</p>
                 </div>
             </div>
         </section>
 
-        <section>
-            <header>
+        <section class="enc-section" id="stock-general">
+            <header class="enc-stock-header">
 
-                <div>
+                <div class="enc-stock-title">
                     <span><i class="fa-solid fa-boxes-stacked"></i></span>
                     <h2>Stock general</h2>
                 </div>
 
-                <div>
+                <div class="enc-stock-search">
 
                     <span><i class="fa-solid fa-magnifying-glass"></i></span>
                     <input
                         type="text"
+                        id="stock-buscador"
                         placeholder="Buscar productos..."
                     >
 
@@ -120,25 +130,21 @@
 
             </header>
 
-            <div>
+            <div class="enc-stock-grid">
 
                 @forelse ($stock ?? [] as $item)
-                    <article>
+                    <article class="enc-stock-item stock-item">
                         <div>
-                            <span><i class="fa-solid fa-box"></span>
+                            <span class="enc-stock-icono"><i class="fa-solid fa-box"></i></span>
 
                             <div>
-                                <h3>{{ $item['nombre'] }}</h3>
-                                <span>x{{ $item['cantidad'] }}</span>
+                                <h3 class="enc-stock-nombre">{{ $item['nombre'] }}</h3>
+                                <span class="enc-stock-cantidad">x{{ $item['stock'] }}</span>
                             </div>
                         </div>
 
                         <div>
-                            <button type="button">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-
-                            <span class="{{ match($item['nivel']) {
+                            <span class="enc-nivel {{ match($item['nivel']) {
                                 'bueno'   => 'nivel-bueno',
                                 'bajo'    => 'nivel-bajo',
                                 'critico' => 'nivel-critico',
@@ -154,18 +160,12 @@
                         </div>
                     </article>
                 @empty
-                    <div><i class="fa-solid fa-circle-info"></i>No hay items en el stock.</div>
+                    <div class="enc-empty"><i class="fa-solid fa-circle-info"></i>No hay items en el stock.</div>
                 @endforelse
 
             </div>
 
-            <footer>
-
-                <button>
-                    <i class="fa-solid fa-rotate-right">Actualizar
-                </button>
-
-            </footer>
+            {{ $stock->links() }}
 
         </section>
     </aside>
@@ -183,5 +183,13 @@ function toggleEmail(i) {
             : 'none';
 
 }
+
+const stockBuscador = document.getElementById('stock-buscador');
+stockBuscador.addEventListener('input', () => {
+    const busqueda = stockBuscador.value.trim().toLocaleLowerCase('es');
+    document.querySelectorAll('.stock-item').forEach(item => {
+        item.hidden = !item.textContent.toLocaleLowerCase('es').includes(busqueda);
+    });
+});
 </script>
 @endsection

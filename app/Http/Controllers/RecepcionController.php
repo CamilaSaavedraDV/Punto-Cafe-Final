@@ -161,10 +161,18 @@ class RecepcionController extends Controller
                 }
 
                 if (! empty($datos['mesa_id'])) {
+                    $mesa = Mesa::lockForUpdate()->find($datos['mesa_id']);
+
+                    if (! $mesa || $mesa->estado !== 'libre') {
+                        throw new \RuntimeException('La mesa seleccionada ya no está disponible.');
+                    }
+
                     PedidoMesa::create([
                         'pedido_id' => $pedido->id,
                         'mesa_id' => $datos['mesa_id'],
                     ]);
+
+                    $mesa->update(['estado' => 'ocupada']);
                 }
             });
         } catch (\RuntimeException $e) {

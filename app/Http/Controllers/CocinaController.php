@@ -4,21 +4,31 @@ namespace App\Http\Controllers;
 
 use App\Models\Pedido;
 use App\Models\Producto;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class CocinaController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $pedidos = Pedido::with(['detalles.producto', 'pedidoMesa.mesa'])
-            ->whereIn('estado', [
-                'pendiente',
-                'en_preparacion',
-                'disponible',
-            ])
+        $estadosVisibles = ['pendiente', 'en_preparacion', 'disponible', 'cancelado'];
+        $filtro = $request->query('estado');
+        if (! in_array($filtro, $estadosVisibles, true)) {
+            $filtro = null;
+        }
+
+        $pedidosQuery = Pedido::with(['detalles.producto', 'pedidoMesa.mesa'])
+            ->when(
+                $filtro,
+                fn ($query) => $query->where('estado', $filtro),
+                fn ($query) => $query->whereIn('estado', ['pendiente', 'en_preparacion', 'disponible'])
+            )
             ->orderBy('created_at', 'asc')
             ->paginate(6)
+            ->withQueryString();
+
+        $pedidos = $pedidosQuery
             ->through(fn (Pedido $pedido) => [
                 'id' => $pedido->id,
                 'mesa' => $pedido->pedidoMesa?->mesa
@@ -31,6 +41,11 @@ class CocinaController extends Controller
                     'cantidad' => $d->cantidad,
                 ])->all(),
             ]);
+
+        $resumen = Pedido::query()
+            ->selectRaw('estado, COUNT(*) as total')
+            ->groupBy('estado')
+            ->pluck('total', 'estado');
 
 
         $stock = Producto::where('activo', 1)
@@ -57,6 +72,8 @@ class CocinaController extends Controller
 
         return view('cocina.index', compact(
             'pedidos',
+            'resumen',
+            'filtro',
             'stock',
             'usuarioLogueado'
         ));

@@ -1,90 +1,99 @@
-<div id="modal-edit">
-    <div>
-        <h2><i class="fa-solid fa-pen-to-square"></i>Actualizar menú</h2>
+<div id="modal-edit" class="modal-overlay">
+    <div class="modal">
+        <h2 class="modal-titulo"><i class="fa-solid fa-pen-to-square"></i> Actualizar producto</h2>
 
-        <form method="POST" action="{{ route('encargado.menu.update', 0) }}">
+        <form id="form-edit-menu" method="POST" action="{{ route('encargado.menu.update', '__PRODUCT_ID__') }}">
             @csrf
             @method('PUT')
 
-            <div>
+            <div class="modal-group">
+            <label class="modal-label" for="producto">Producto</label>
+            <select class="modal-input" id="producto" name="producto_id" onchange="actualizarActionForm(this.value)" required>
+                <option value="">Elegí un producto</option>
+                @foreach ($productos as $producto)
+                    <option value="{{ $producto->id }}"
+                        data-nombre="{{ $producto->nombre }}"
+                        data-descripcion="{{ $producto->descripcion }}"
+                        data-precio="{{ $producto->precio }}"
+                        data-stock="{{ $producto->stock }}"
+                        data-activo="{{ (int) $producto->activo }}"
+                        @selected((string) old('producto_id') === (string) $producto->id)>
+                        {{ $producto->nombre }}
+                    </option>
+                @endforeach
+            </select>
+            </div>
 
-                <label for="producto"><i class="fa-solid fa-utensils"></i>Producto</label>
+            <div class="modal-group">
+                <label class="modal-label" for="nombre-editar">Nombre</label>
+                <input class="modal-input" id="nombre-editar" type="text" name="nombre" maxlength="100" value="{{ old('nombre') }}" placeholder="Dejar vacío para conservar">
+                @error('nombre') <span>* {{ $message }}</span> @enderror
+            </div>
 
-                <select id="producto" name="producto_id" onchange="actualizarActionForm(this.value)">
-                    <option value="" disabled selected>Elegí un producto</option>
+            <div class="modal-group">
+                <label class="modal-label" for="descripcion-editar">Descripción</label>
+                <input class="modal-input" id="descripcion-editar" type="text" name="descripcion" maxlength="255" value="{{ old('descripcion') }}" placeholder="Dejar vacío para conservar">
+                @error('descripcion') <span>* {{ $message }}</span> @enderror
+            </div>
 
-                    @foreach ($menu ?? [] as $categoria => $data)
-                        <optgroup label="{{ $categoria }}">
-                            @foreach ($data['productos'] as $index => $p)
-                                <option value="{{ $p['id'] ?? $loop->index }}">
-                                    {{ $p['nombre'] }}
-                                </option>
-                            @endforeach
-                        </optgroup>
-                    @endforeach
+            <div class="modal-group">
+                <label class="modal-label" for="precio-editar">Precio</label>
+                <input class="modal-input" id="precio-editar" type="number" name="precio" min="0" step="1" value="{{ old('precio') }}" placeholder="Dejar vacío para conservar">
+                @error('precio') <span>* {{ $message }}</span> @enderror
+            </div>
+
+            <div class="modal-group">
+                <label class="modal-label" for="stock-editar">Stock</label>
+                <input class="modal-input" id="stock-editar" type="number" name="stock" min="0" step="1" value="{{ old('stock') }}" placeholder="Dejar vacío para conservar">
+                @error('stock') <span>* {{ $message }}</span> @enderror
+            </div>
+
+            <div class="modal-group">
+                <label class="modal-label" for="activo-editar">Disponibilidad en el menú</label>
+                <select class="modal-input" id="activo-editar" name="activo">
+                    <option value="">Mantener estado actual</option>
+                    <option value="1">Activo</option>
+                    <option value="0">Retirado</option>
                 </select>
             </div>
 
-            <div>
-
-                <label for="nuevo_nombre"><i class="fa-solid fa-font"></i>Nuevo nombre</label>
-
-                <input
-                    id="nuevo_nombre"
-                    type="text"
-                    name="nuevo_nombre"
-                    placeholder="Dejar vacío para no cambiar"
-                >
-
-            </div>
-
-            <div>
-
-                <label for="nueva_descripcion"><i class="fa-solid fa-align-left"></i>Nueva descripción</label>
-
-                <input
-                    id="nueva_descripcion"
-                    type="text"
-                    name="nueva_descripcion"
-                    placeholder="Dejar vacío para no cambiar"
-                >
-
-            </div>
-
-            <div>
-
-                <label for="nuevo_precio"><i class="fa-solid fa-dollar-sign"></i>Nuevo precio</label>
-
-                <input
-                    id="nuevo_precio"
-                    type="number"
-                    name="nuevo_precio"
-                    placeholder="Dejar vacío para no cambiar"
-                >
-
-            </div>
-
-            <button type="submit">
-                <i class="fa-solid fa-floppy-disk"></i>Guardar cambios
-            </button>
-
+            <button class="modal-btn enc-btn-actualizar" id="guardar-producto" type="submit" disabled><i class="fa-solid fa-floppy-disk"></i> Guardar cambios</button>
         </form>
 
-        <button onclick="cerrarModal('modal-edit')">
-           <i class="fa-solid fa-xmark"></i> Cerrar
-        </button>
+        <form id="form-delete-menu" method="POST" action="{{ route('encargado.menu.destroy', '__PRODUCT_ID__') }}" onsubmit="return confirm('¿Retirar este producto del menú?')">
+            @csrf
+            @method('DELETE')
+            <button class="enc-btn-actualizar" id="retirar-producto" type="submit" disabled><i class="fa-solid fa-trash"></i> Retirar producto</button>
+        </form>
 
+        <button class="modal-cerrar" type="button" aria-label="Cerrar" onclick="cerrarModal('modal-edit')"><i class="fa-solid fa-xmark"></i></button>
     </div>
-
 </div>
 
 <script>
+function actualizarActionForm(id, cargarDatos = true) {
+    if (!id) {
+        document.getElementById('guardar-producto').disabled = true;
+        document.getElementById('retirar-producto').disabled = true;
+        return;
+    }
 
-function actualizarActionForm(id) {
-
-    if (!id) return;
-    const form = document.getElementById('form-edit-menu');
-    let urlBase = "{{ route('encargado.menu.update', ':id') }}";
-    form.action = urlBase.replace(':id', id);
+    const updateUrl = "{{ route('encargado.menu.update', '__PRODUCT_ID__') }}".replace('__PRODUCT_ID__', id);
+    const deleteUrl = "{{ route('encargado.menu.destroy', '__PRODUCT_ID__') }}".replace('__PRODUCT_ID__', id);
+    const option = document.querySelector(`#producto option[value="${id}"]`);
+    document.getElementById('form-edit-menu').action = updateUrl;
+    document.getElementById('form-delete-menu').action = deleteUrl;
+    if (cargarDatos) {
+        document.getElementById('nombre-editar').value = option.dataset.nombre;
+        document.getElementById('descripcion-editar').value = option.dataset.descripcion || '';
+        document.getElementById('precio-editar').value = option.dataset.precio;
+        document.getElementById('stock-editar').value = option.dataset.stock;
+        document.getElementById('activo-editar').value = '';
+    }
+    document.getElementById('guardar-producto').disabled = false;
+    document.getElementById('retirar-producto').disabled = false;
 }
+
+const productoSeleccionado = document.getElementById('producto');
+if (productoSeleccionado.value) actualizarActionForm(productoSeleccionado.value, @json(old('producto_id') === null));
 </script>

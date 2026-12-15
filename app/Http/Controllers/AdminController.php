@@ -28,7 +28,7 @@ class AdminController extends Controller
     {
         $empleados = Usuario::whereIn('rol', $this->roles)
             ->orderBy('nombre')
-            ->get();
+            ->paginate(10);
 
         return view('admin.index', [
             'empleados' => $empleados,
@@ -50,6 +50,12 @@ class AdminController extends Controller
 
             'nombre' => [
                 'required',
+                'string',
+                'max:120'
+            ],
+
+            'apellido' => [
+                'nullable',
                 'string',
                 'max:120'
             ],
@@ -94,6 +100,7 @@ class AdminController extends Controller
 
         Usuario::create([
             'nombre' => $datos['nombre'],
+            'apellido' => $datos['apellido'] ?? null,
             'telefono' => $datos['telefono'],
             'direccion' => $datos['direccion'] ?? null,
             'email' => $datos['email'],
@@ -122,13 +129,19 @@ class AdminController extends Controller
 
     public function update(Request $request, $id): RedirectResponse
     {
-        $empleado = Usuario::findOrFail($id);
+        $empleado = Usuario::whereIn('rol', $this->roles)->findOrFail($id);
 
 
         $datos = $request->validate([
 
             'nombre' => [
                 'required',
+                'string',
+                'max:120'
+            ],
+
+            'apellido' => [
+                'nullable',
                 'string',
                 'max:120'
             ],
@@ -162,16 +175,24 @@ class AdminController extends Controller
                 'in:' . implode(',', $this->estados)
             ],
 
+            'password' => [
+                'nullable',
+                'string',
+                'min:6'
+            ],
+
         ], [
 
             'required' => 'Este campo es obligatorio.',
             'unique' => 'Ese email ya está registrado.',
+            'min' => 'Tiene que tener al menos 6 caracteres.',
 
         ]);
 
         $empleado->update([
 
             'nombre' => $datos['nombre'],
+            'apellido' => $datos['apellido'] ?? null,
             'telefono' => $datos['telefono'],
             'direccion' => $datos['direccion'] ?? null,
             'email' => $datos['email'],
@@ -180,10 +201,10 @@ class AdminController extends Controller
 
         ]);
 
-        if ($request->filled('password')) {
+        if (! empty($datos['password'])) {
 
             $empleado->update([
-                'password' => Hash::make($request->password)
+                'password' => Hash::make($datos['password'])
             ]);
 
         }
@@ -195,7 +216,7 @@ class AdminController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        $empleado = Usuario::findOrFail($id);
+        $empleado = Usuario::whereIn('rol', $this->roles)->findOrFail($id);
 
 
         if ($empleado->id_usuario === Auth::id()) {

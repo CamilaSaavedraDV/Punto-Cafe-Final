@@ -84,8 +84,17 @@
                         <form method="POST" action="{{ route('pedidos.update-status', $pedido->id) }}" class="order-actions">
                             @csrf
                             @method('PATCH')
+                            @php
+                                $transiciones = [
+                                    'pendiente' => ['en_preparacion', 'cancelado'],
+                                    'en_preparacion' => ['disponible', 'cancelado'],
+                                    'disponible' => ['entregado', 'cancelado'],
+                                    'entregado' => [],
+                                    'cancelado' => [],
+                                ];
+                            @endphp
                             <select name="estado">
-                                @foreach (\App\Models\Pedido::ESTADOS as $estado)
+                                @foreach (array_merge([$pedido->estado], $transiciones[$pedido->estado] ?? []) as $estado)
                                     <option value="{{ $estado }}" @selected($pedido->estado === $estado)>
                                         {{ ucfirst(str_replace('_', ' ', $estado)) }}
                                     </option>

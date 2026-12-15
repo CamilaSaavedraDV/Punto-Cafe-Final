@@ -105,7 +105,7 @@
                     <select id="mesa_id" name="mesa_id">
                         <option value="">Sin mesa (mostrador)</option>
                         @foreach ($mesas as $mesa)
-                            <option value="{{ $mesa->id }}" @selected(old('mesa_id') == $mesa->id)>Mesa {{ $mesa->numero }} ({{ $mesa->estado }})</option>
+                            <option value="{{ $mesa->id }}" @disabled($mesa->estado !== 'libre') @selected(old('mesa_id') == $mesa->id)>Mesa {{ $mesa->numero }} ({{ $mesa->estado }})</option>
                         @endforeach
                     </select>
                     @error('mesa_id') <span>* {{ $message }}</span> @enderror

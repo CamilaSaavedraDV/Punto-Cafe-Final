@@ -41,6 +41,7 @@
                 </div>
                 <i class="fa-solid fa-chevron-down"></i>
             </div>
+            @include('partials.logout')
         </div>
     </div>
 </header>
@@ -51,24 +52,23 @@
             <h1 class="sidebar-titulo">Categorías</h1>
 
             <ul class="sidebar-lista">
+                <li><button type="button" class="sidebar-item category-filter active" data-categoria="*"><i class="fa-solid fa-border-all sidebar-icon"></i> Todas</button></li>
                 @foreach ($categorias as $cat)
-                    <li class="sidebar-item">
-                        <i class="fa-solid fa-border-all sidebar-icon"></i>
-                        {{ $cat }}
-                    </li>
+                    <li><button type="button" class="sidebar-item category-filter" data-categoria="{{ $cat }}"><i class="fa-solid fa-border-all sidebar-icon"></i> {{ $cat }}</button></li>
                 @endforeach
             </ul>
         </div>
 
         <div>
             <h2 class="sidebar-titulo">Rango de precio</h2>
-            <span>$0 - $15.000</span>
+            <span id="precio-maximo-label">Hasta ${{ number_format($precioMaximo, 0, ',', '.') }}</span>
 
             <input class="sidebar-range"
                 type="range"
                 min="0"
-                max="15000"
-                value="15000"
+                max="{{ max($precioMaximo, 1) }}"
+                value="{{ max($precioMaximo, 1) }}"
+                id="precio-maximo"
             >
         </div>
 
@@ -76,12 +76,11 @@
             <i class="fa-solid fa-gift fa-2xl sidebar-promo-icon"></i>
 
             <h3 class="sidebar-promo-titulo">
-                ¡Invitá a tus amigos!
+                ¡Un buen café te espera!
             </h3>
 
-            <p class="sidebar-promo-texto">Compartí <strong>PUNTO CAFÉ</strong> y ganaté descuentos exclusivos.</p>
+            <p class="sidebar-promo-texto">Elegí tus favoritos del menú y prepará tu próximo pedido.</p>
 
-            <button class="sidebar-promo-btn"><i class="fa-solid fa-share-nodes"></i>Invitar ahora</button>
         </div>
 
         <div class="sidebar-section sidebar-horario">
@@ -93,7 +92,6 @@
             <span class="sidebar-horario-dias">Lunes a Domingos</span>
             <span class="sidebar-horario-horas">09:00 - 18:00</span>
 
-            <p class="sidebar-horario-nota">No se pueden realizar pedidos fuera del horario de atención.</p>
         </div>
     </aside>
 
@@ -103,15 +101,16 @@
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input 
                     type="text"
+                    id="busqueda-productos"
+                    aria-label="Buscar productos"
                     placeholder="Buscar productos..."
                 >
             </div>
 
             <div class="cli-filtros">
-                <button class="cli-filtro active">Nuevo</button>
-                <button class="cli-filtro">Precio mayor</button>
-                <button class="cli-filtro">Precio menor</button>
-                <button class="cli-filtro">Rating</button>
+                <button class="cli-filtro active" type="button" data-orden="nuevo">Nuevo</button>
+                <button class="cli-filtro" type="button" data-orden="precio-desc">Precio mayor</button>
+                <button class="cli-filtro" type="button" data-orden="precio-asc">Precio menor</button>
             </div>
         </div>
 
@@ -120,9 +119,9 @@
 
             <div id="carrusel" class="cli-productos-grid">
                 @foreach ($productos ?? [] as $p)
-                    <div class="cli-producto-card">
+                    <div class="cli-producto-card" data-id="{{ $p['id'] }}" data-nombre="{{ $p['nombre'] }}" data-categoria="{{ $p['categoria'] }}" data-precio="{{ $p['precio'] }}">
                         <img class="cli-producto-img" 
-                            src="{{ str_starts_with($p['imagen'], 'http') ? $p['imagen'] : asset($p['imagen']) }}" 
+                            src="{{ $p['imagen'] }}"
                             alt="{{ $p['nombre'] }}">
                         <h3 class="cli-producto-nombre">{{ $p['nombre'] }}</h3>
                         <span class="cli-producto-precio">${{ number_format($p['precio'], 0, ',', '.') }}</span>
@@ -139,15 +138,17 @@
             <button class="cli-arrow cli-arrow-der" onclick="scrollCarrusel(1)">&#8250;</button>
         </div>
 
+        {{ $productos->links() }}
+
         <div class="cli-banner">
             <img class="cli-banner-img" src="{{ asset('assets/banner.jpeg') }}" alt="Promo Mayo">
         </div>
 
         <div class="cli-features">
             <div class="cli-feature">
-                <i class="fa-solid fa-motorcycle cli-feature-icon"></i>
-                <h3>Delivery rápido</h3>
-                <p>Recibí tu pedido en 30 - 45 min</p>
+                <i class="fa-solid fa-bag-shopping cli-feature-icon"></i>
+                <h3>Retiro en el local</h3>
+                <p>Hacé tu pedido y consultá su estado</p>
             </div>
 
             <div class="cli-feature">
@@ -158,8 +159,8 @@
 
             <div class="cli-feature">
                 <i class="fa-solid fa-shield-halved cli-feature-icon"></i>
-                <h3>Pago seguro</h3>
-                <p>Múltiples métodos de pago</p>
+                <h3>Stock actualizado</h3>
+                <p>La disponibilidad se confirma al pedir</p>
             </div>
 
             <div class="cli-feature">
@@ -179,5 +180,52 @@ function scrollCarrusel(dir) {
         behavior: 'smooth'
     });
 }
+
+const catalogo = document.getElementById('carrusel');
+const tarjetas = [...catalogo.querySelectorAll('.cli-producto-card')];
+const busqueda = document.getElementById('busqueda-productos');
+const precioMaximo = document.getElementById('precio-maximo');
+const etiquetaPrecio = document.getElementById('precio-maximo-label');
+let categoriaSeleccionada = '*';
+let ordenSeleccionado = 'nuevo';
+
+function actualizarCatalogo() {
+    const texto = busqueda.value.trim().toLocaleLowerCase('es');
+    const limite = Number(precioMaximo.value);
+
+    tarjetas.forEach(tarjeta => {
+        const coincideCategoria = categoriaSeleccionada === '*' || tarjeta.dataset.categoria === categoriaSeleccionada;
+        const coincideTexto = tarjeta.dataset.nombre.toLocaleLowerCase('es').includes(texto);
+        tarjeta.hidden = !(coincideCategoria && coincideTexto && Number(tarjeta.dataset.precio) <= limite);
+    });
+
+    tarjetas.sort((a, b) => {
+        if (ordenSeleccionado === 'precio-desc') return Number(b.dataset.precio) - Number(a.dataset.precio);
+        if (ordenSeleccionado === 'precio-asc') return Number(a.dataset.precio) - Number(b.dataset.precio);
+        return Number(b.dataset.id) - Number(a.dataset.id);
+    }).forEach(tarjeta => catalogo.appendChild(tarjeta));
+
+    etiquetaPrecio.textContent = `Hasta $${limite.toLocaleString('es-AR')}`;
+}
+
+document.querySelectorAll('.category-filter').forEach(filtro => {
+    filtro.addEventListener('click', () => {
+        categoriaSeleccionada = filtro.dataset.categoria;
+        document.querySelectorAll('.category-filter').forEach(item => item.classList.toggle('active', item === filtro));
+        actualizarCatalogo();
+    });
+});
+
+document.querySelectorAll('[data-orden]').forEach(boton => {
+    boton.addEventListener('click', () => {
+        ordenSeleccionado = boton.dataset.orden;
+        document.querySelectorAll('[data-orden]').forEach(item => item.classList.toggle('active', item === boton));
+        actualizarCatalogo();
+    });
+});
+
+busqueda.addEventListener('input', actualizarCatalogo);
+precioMaximo.addEventListener('input', actualizarCatalogo);
+actualizarCatalogo();
 </script>
 @endsection

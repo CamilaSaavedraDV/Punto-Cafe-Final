@@ -24,6 +24,7 @@
             <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
             <i class="fa-solid fa-chevron-down"></i>
         </div>
+        @include('partials.logout')
     </div>
 
 </nav></header>
@@ -51,76 +52,23 @@
                     </div>
                 </aside>
 
-                <form class="report-form" action="{{ route('cliente.reportes.store') }}" method="POST" novalidate>
+                <form class="report-form" action="{{ route('cliente.reportes.store') }}" method="POST">
                     @csrf
-
                     <div class="form-group">
-                        <label for="nombre">Nombre</label>
-                        @error('nombre')
-                            <span>* {{ $message }}</span>
-                        @enderror
-
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-user input-emoji"></i>
-                            <input class="form-control"
-                                type="text" 
-                                id="nombre" 
-                                name="nombre" 
-                                placeholder="Escribí tu nombre" 
-                                value="{{ old('nombre') }}"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="apellido">Apellido</label>
-                        @error('apellido')
-                            <span>* {{ $message }}</span>
-                        @enderror
-
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-user input-emoji"></i>
-                            <input class="form-control"
-                                type="text" 
-                                id="apellido" 
-                                name="apellido" 
-                                placeholder="Escribí tu apellido" 
-                                value="{{ old('apellido') }}"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        @error('email')
-                            <span>* {{ $message }}</span>
-                        @enderror
-                        
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-envelope input-emoji"></i>
-                            <input class="form-control"
-                                type="email" 
-                                id="email" 
-                                name="email" 
-                                placeholder="Escribí tu email" 
-                                value="{{ old('email') }}"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="reporte">Reporte</label>
-                        @error('reporte')
+                        <label for="mensaje">Reporte</label>
+                        @error('mensaje')
                             <span>* {{ $message }}</span>
                         @enderror
                         <div class="input-wrapper alignment-top">
                             <i class="fa-solid fa-pen-to-square input-emoji"></i>
                             <textarea class="form-control"
-                                id="reporte" 
-                                name="reporte" 
+                                id="mensaje"
+                                name="mensaje"
                                 placeholder="Contanos tu consulta, sugerencia o incidencia..." 
                                 rows="3"
-                            >{{ old('reporte') }}</textarea>
+                                maxlength="1000"
+                                required
+                            >{{ old('mensaje') }}</textarea>
                         </div>
                     </div>
 

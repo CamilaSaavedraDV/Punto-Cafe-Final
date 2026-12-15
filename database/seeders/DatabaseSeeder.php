@@ -12,6 +12,7 @@ use App\Models\Reporte;
 use App\Models\Usuario;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,36 +23,25 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        Usuario::factory()->administrador()->create([
-            'nombre' => 'Admin',
-            'apellido' => 'Prueba',
-            'email' => 'admin@puntocafe.test',
-        ]);
-
-        Usuario::factory()->cocinero()->create([
-            'nombre' => 'Cocinero',
-            'apellido' => 'Prueba',
-            'email' => 'cocina@puntocafe.test',
-        ]);
-
-        Usuario::factory()->recepcionista()->create([
-            'nombre' => 'Recepcionista',
-            'apellido' => 'Prueba',
-            'email' => 'recepcion@puntocafe.test',
-        ]);
-
-        Usuario::factory()->encargado()->create([
-            'nombre' => 'Encargado',
-            'apellido' => 'Prueba',
-            'email' => 'encargado@puntocafe.test',
-        ]);
-
-        Usuario::factory()->create([
-            'nombre' => 'Cliente',
-            'apellido' => 'Prueba',
-            'email' => 'cliente@puntocafe.test',
-            'rol' => 'CLIENTE',
-        ]);
+        foreach ([
+            ['Admin', 'admin@puntocafe.test', 'ADMINISTRADOR'],
+            ['Cocinero', 'cocina@puntocafe.test', 'COCINERO'],
+            ['Recepcionista', 'recepcion@puntocafe.test', 'RECEPCIONISTA'],
+            ['Encargado', 'encargado@puntocafe.test', 'ENCARGADO'],
+            ['Cliente', 'cliente@puntocafe.test', 'CLIENTE'],
+        ] as [$nombre, $email, $rol]) {
+            Usuario::firstOrCreate(
+                ['email' => $email],
+                [
+                    'nombre' => $nombre,
+                    'apellido' => 'Prueba',
+                    'password' => Hash::make('password'),
+                    'rol' => $rol,
+                    'estado' => 'activo',
+                    'fecha_registro' => now(),
+                ]
+            );
+        }
 
         // --- Categorías ---------------------------------------------------
         $categorias = collect(['Dulces', 'Salados', 'Bebidas'])
@@ -70,7 +60,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($productos as $p) {
-            Producto::updateOrCreate(
+            Producto::firstOrCreate(
                 ['nombre' => $p['nombre']],
                 [
                     'categoria_id' => $categorias[$p['categoria']],
@@ -93,64 +83,90 @@ class DatabaseSeeder extends Seeder
 
         // --- Empleados extra (para mostrar la paginación) -----------------
         $roles = ['COCINERO', 'RECEPCIONISTA', 'ENCARGADO'];
-        for ($i = 1; $i <= 6; $i++) {
-            Usuario::factory()->create([
-                'rol' => $roles[$i % 3],
-                'estado' => $i === 5 ? 'licencia' : 'activo',
-            ]);
+        for ($i = 1; $i <= 8; $i++) {
+            Usuario::firstOrCreate(
+                ['email' => "empleado{$i}@puntocafe.test"],
+                [
+                    'nombre' => "Empleado {$i}",
+                    'apellido' => 'Demo',
+                    'password' => Hash::make('password'),
+                    'telefono' => '1100000000',
+                    'rol' => $roles[$i % 3],
+                    'estado' => $i === 5 ? 'licencia' : 'activo',
+                    'fecha_registro' => now(),
+                ]
+            );
         }
 
         // --- Pedidos de ejemplo (para mostrar la paginación y el flujo) ---
         $cliente = Usuario::where('email', 'cliente@puntocafe.test')->first();
         $mesas = Mesa::pluck('id')->all();
-        $listaProductos = Producto::all();
         $estados = ['pendiente', 'en_preparacion', 'disponible', 'entregado', 'cancelado'];
 
-        for ($n = 1; $n <= 14; $n++) {
-            $pedido = Pedido::create([
-                'usuario_id' => $cliente->id_usuario,
-                'origen' => $n % 3 === 0 ? 'recepcion' : 'cliente',
-                'estado' => $estados[$n % 5],
-                'total' => 0,
-            ]);
-
-            $total = 0;
-            foreach ($listaProductos->random(2) as $producto) {
-                $cantidad = ($n % 3) + 1;
-                DetallePedido::create([
-                    'pedido_id' => $pedido->id,
-                    'producto_id' => $producto->id,
-                    'cantidad' => $cantidad,
-                    'precio_unitario' => $producto->precio,
+        if (! $cliente->pedidos()->exists()) {
+            for ($n = 1; $n <= 14; $n++) {
+                $estado = $estados[$n % count($estados)];
+                $pedido = Pedido::create([
+                    'usuario_id' => $cliente->id_usuario,
+                    'origen' => $n % 3 === 0 ? 'recepcion' : 'cliente',
+                    'estado' => $estado,
+                    'total' => 0,
                 ]);
-                $total += $producto->precio * $cantidad;
-            }
 
-            $pedido->update(['total' => $total]);
-            $pedido->forceFill(['created_at' => now()->subMinutes($n * 25)])->save();
+                $total = 0;
+                $productosDelPedido = Producto::where('activo', true)
+                    ->where('stock', '>', 0)
+                    ->inRandomOrder()
+                    ->take(2)
+                    ->get();
 
-            if ($n % 3 === 0) {
-                PedidoMesa::create(['pedido_id' => $pedido->id, 'mesa_id' => $mesas[$n % count($mesas)]]);
+                foreach ($productosDelPedido as $producto) {
+                    DetallePedido::create([
+                        'pedido_id' => $pedido->id,
+                        'producto_id' => $producto->id,
+                        'cantidad' => 1,
+                        'precio_unitario' => $producto->precio,
+                    ]);
+                    $total += $producto->precio;
+
+                    if ($estado !== 'cancelado') {
+                        $producto->decrement('stock');
+                    }
+                }
+
+                $pedido->update(['total' => $total]);
+                $pedido->forceFill(['created_at' => now()->subMinutes($n * 25)])->save();
+
+                if ($n % 3 === 0) {
+                    $mesaId = $mesas[$n % count($mesas)];
+                    PedidoMesa::create(['pedido_id' => $pedido->id, 'mesa_id' => $mesaId]);
+
+                    if (! in_array($estado, ['entregado', 'cancelado'], true)) {
+                        Mesa::whereKey($mesaId)->update(['estado' => 'ocupada']);
+                    }
+                }
             }
         }
 
         // --- Reportes de ejemplo ------------------------------------------
-        foreach ([
-            'La medialuna llegó fría, ¿pueden revisarlo?',
-            'Excelente atención, gracias.',
-            'Faltó el aderezo en la ensalada César.',
-            'El matcha latte estaba muy dulce.',
-            'No pude pagar con la tarjeta Visa.',
-            'Muy rico el avocado toast.',
-        ] as $i => $mensaje) {
-            Reporte::create([
-                'usuario_id' => $cliente->id_usuario,
-                'nombre' => $cliente->nombre,
-                'apellido' => $cliente->apellido,
-                'email' => $cliente->email,
-                'mensaje' => $mensaje,
-                'estado' => $i % 2 === 0 ? 'pendiente' : 'atendido',
-            ]);
+        if (! $cliente->reportes()->exists()) {
+            foreach ([
+                'La medialuna llegó fría, ¿pueden revisarlo?',
+                'Excelente atención, gracias.',
+                'Faltó el aderezo en la ensalada César.',
+                'El matcha latte estaba muy dulce.',
+                'No pude pagar con la tarjeta Visa.',
+                'Muy rico el avocado toast.',
+            ] as $i => $mensaje) {
+                Reporte::create([
+                    'usuario_id' => $cliente->id_usuario,
+                    'nombre' => $cliente->nombre,
+                    'apellido' => $cliente->apellido,
+                    'email' => $cliente->email,
+                    'mensaje' => $mensaje,
+                    'estado' => $i % 2 === 0 ? 'pendiente' : 'atendido',
+                ]);
+            }
         }
     }
 }

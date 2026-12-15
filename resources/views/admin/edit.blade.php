@@ -1,23 +1,27 @@
 @extends('layouts.app')
 
-@section('content')
-<nav>
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+@endpush
 
-    <a>   
+@section('content')
+<nav class="navbar">
+
+    <a class="logo">
         <i class="fa-solid fa-mug-hot"></i> 
         <span>PUNTO CAFÉ</span>
     </a>
 
-    <a href="{{ route('admin.index') }}">
+    <a class="nav-link" href="{{ route('admin.index') }}">
         Volver
     </a>
 
 </nav>
 
-<main>
-    <section>
+<main class="admin-form-page">
+    <section class="admin-form-card">
 
-        <header>
+        <header class="admin-form-header">
             <h1><i class="fa-solid fa-user-pen"></i>Editar empleado</h1>
         </header>
 
@@ -163,7 +167,6 @@
                         type="password"
                         name="password"
                         placeholder="Dejar vacío para no cambiarla"
-                        value="{{ old('password', '') }}"
                     >
                 </div>
             </div>
