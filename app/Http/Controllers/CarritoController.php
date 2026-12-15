@@ -11,15 +11,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-
 class CarritoController extends Controller
 {
-
     public function index(): View
     {
         $carrito = session('carrito', []);
+
         $subtotal = collect($carrito)
-            ->sum(fn($item) => $item['precio'] * $item['cantidad']);
+            ->sum(fn ($item) => $item['precio'] * $item['cantidad']);
 
         $totalItems = collect($carrito)
             ->sum('cantidad');
@@ -35,60 +34,57 @@ class CarritoController extends Controller
     public function agregar(Request $request): RedirectResponse
     {
         $datos = $request->validate([
-            'id_producto' => [
+            'producto_id' => [
                 'required',
-                'exists:producto,id_producto'
+                'exists:productos,id',
             ],
         ]);
 
-        $producto = Producto::findOrFail($datos['id_producto']);
+        $producto = Producto::where('activo', 1)->findOrFail($datos['producto_id']);
         $carrito = session('carrito', []);
 
-        if(isset($carrito[$producto->id_producto])) {
-
-            $carrito[$producto->id_producto]['cantidad']++;
-
+        if (isset($carrito[$producto->id])) {
+            $carrito[$producto->id]['cantidad']++;
         } else {
-
-            $carrito[$producto->id_producto] = [
-                'id_producto' => $producto->id_producto,
+            $carrito[$producto->id] = [
+                'producto_id' => $producto->id,
                 'nombre' => $producto->nombre,
                 'precio' => $producto->precio,
                 'imagen' => $producto->imagen,
                 'cantidad' => 1,
             ];
-
         }
 
-        session([
-            'carrito' => $carrito
-        ]);
+        session(['carrito' => $carrito]);
 
         return redirect()
-            ->route('cliente.index');
+            ->route('cliente.index')
+            ->with('success', 'Producto agregado al carrito.');
     }
 
     public function actualizar(Request $request): RedirectResponse
     {
-        $id = $request->input('id_producto');
-        $accion = $request->input('accion');
+        $datos = $request->validate([
+            'producto_id' => ['required', 'integer'],
+            'accion' => ['required', 'in:sumar,restar,eliminar'],
+        ]);
+
+        $id = $datos['producto_id'];
         $carrito = session('carrito', []);
 
-        if(!isset($carrito[$id])) {
+        if (! isset($carrito[$id])) {
             return back();
         }
 
-        switch($accion) {
-
+        switch ($datos['accion']) {
             case 'sumar':
                 $carrito[$id]['cantidad']++;
                 break;
 
             case 'restar':
-
                 $carrito[$id]['cantidad']--;
 
-                if($carrito[$id]['cantidad'] <= 0){
+                if ($carrito[$id]['cantidad'] <= 0) {
                     unset($carrito[$id]);
                 }
 
@@ -99,9 +95,7 @@ class CarritoController extends Controller
                 break;
         }
 
-        session([
-            'carrito' => $carrito
-        ]);
+        session(['carrito' => $carrito]);
 
         return back();
     }
@@ -110,46 +104,62 @@ class CarritoController extends Controller
     {
         $carrito = session('carrito', []);
 
-        if(empty($carrito)) {
+        if (empty($carrito)) {
             return redirect()
                 ->route('cliente.carrito')
-                ->with('error','El carrito está vacío.');
-
+                ->with('error', 'El carrito está vacío.');
         }
 
-        $total = collect($carrito)
-            ->sum(fn($item) => $item['precio'] * $item['cantidad']);
+        try {
+            DB::transaction(function () use ($carrito) {
+                $lineas = [];
+                $total = 0;
 
-        DB::transaction(function() use($carrito, $total){
+                foreach ($carrito as $item) {
+                    $producto = Producto::lockForUpdate()->find($item['producto_id']);
+                    $cantidad = (int) $item['cantidad'];
 
-            $pedido = Pedido::create([
+                    if (! $producto || ! $producto->activo || $cantidad < 1) {
+                        throw new \RuntimeException('Uno de los productos ya no está disponible.');
+                    }
 
-                'id_usuario' => Auth::id(),
-                'fecha' => now(),
-                'estado' => 'pendiente',
-                'total' => $total,
+                    if ($producto->stock < $cantidad) {
+                        throw new \RuntimeException("No hay stock suficiente de {$producto->nombre}.");
+                    }
 
-            ]);
+                    $lineas[] = [$producto, $cantidad];
+                    $total += $producto->precio * $cantidad;
+                }
 
-            foreach($carrito as $item){
-
-                DetallePedido::create([
-
-                    'id_pedido' => $pedido->id_pedido,
-                    'id_producto' => $item['id_producto'],
-                    'cantidad' => $item['cantidad'],
-                    'precio_unitario' => $item['precio'],
-
+                $pedido = Pedido::create([
+                    'usuario_id' => Auth::id(),
+                    'origen' => 'cliente',
+                    'estado' => 'pendiente',
+                    'total' => $total,
                 ]);
-            }
-        });
+
+                foreach ($lineas as [$producto, $cantidad]) {
+                    DetallePedido::create([
+                        'pedido_id' => $pedido->id,
+                        'producto_id' => $producto->id,
+                        'cantidad' => $cantidad,
+                        'precio_unitario' => $producto->precio,
+                    ]);
+
+                    $producto->decrement('stock', $cantidad);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route('cliente.carrito')
+                ->with('error', $e->getMessage());
+        }
 
         session()->forget('carrito');
 
         return redirect()
-            ->route('cliente.carrito')
-            ->with('success','Pedido realizado correctamente.');
-
+            ->route('cliente.mispedidos')
+            ->with('success', 'Pedido realizado correctamente.');
     }
 
     private function usuarioLogueado(): array
@@ -158,8 +168,7 @@ class CarritoController extends Controller
 
         return [
             'nombre' => $u->nombre,
-            'rol' => $u->rol
+            'rol' => $u->rol,
         ];
     }
-
 }

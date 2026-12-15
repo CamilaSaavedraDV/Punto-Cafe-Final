@@ -590,3 +590,18 @@
   flex-direction: column;
   box-shadow: 0 10px 30px rgba(0,0,0,.25);
 }
+
+/* Encabezado del módulo cliente */
+.main-header { background:#3b1f10; color:#fff; min-height:56px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; }
+.main-header > .logo { color:#fff; font-weight:700; text-decoration:none; white-space:nowrap; }
+.main-header .navbar-center { display:flex; gap:4px; }
+.main-header .nav-link { color:#c9a98a; text-decoration:none; padding:7px 16px; border-radius:8px; font-size:14px; }
+.main-header .nav-link.active, .main-header .nav-link:hover { background:#5c3317; color:#fff; }
+.main-header .navbar-right { display:flex; align-items:center; gap:16px; color:#fff; }
+.main-header .status-badge { display:flex; align-items:center; gap:6px; font-size:12px; }
+.main-header .status-dot { width:7px; height:7px; border-radius:50%; background:#6dbf5e; display:inline-block; }
+.main-header .carrito-btn { color:#fff; text-decoration:none; }
+.cli-search input { width:100%; padding:10px 12px; border:1px solid #e0d6ce; border-radius:8px; }
+.cli-feature-titulo { font-size:14px; font-weight:700; }
+.cli-feature-desc { font-size:12px; color:#777; }
+@media (max-width: 900px) { .main-header { flex-wrap:wrap; gap:12px; padding:12px; } .main-header .navbar-center { order:3; width:100%; flex-wrap:wrap; } .cli-layout { flex-direction:column; } .cli-sidebar { width:100%; } .cli-topbar { flex-wrap:wrap; } .cli-features { flex-wrap:wrap; } }

@@ -182,3 +182,17 @@ body {
   cursor: pointer;
 }
 .card-footer a:hover { color: #7b4f2e; }
+
+.paginacion { display:flex; gap:6px; justify-content:center; align-items:center; margin:18px 0; flex-wrap:wrap; }
+.pag-item { min-width:36px; padding:8px 12px; text-align:center; border-radius:8px; border:1px solid #d9b8a3; background:#fff; color:#3b1f10; text-decoration:none; font-size:14px; }
+a.pag-item:hover { background:#f3dccd; }
+.pag-item.active { background:#3b1f10; color:#fff; border-color:#3b1f10; }
+.pag-item.disabled { opacity:.45; }
+
+.flash { margin:12px auto; max-width:720px; padding:12px 18px; border-radius:10px; font-size:14px; }
+.flash-ok { background:#e6f4ea; color:#1e6b34; border:1px solid #b7dfc2; }
+.flash-err { background:#fdeaea; color:#9b1c1c; border:1px solid #f3b9b9; }
+
+.form-logout { display:inline; }
+.btn-logout { background:none; border:1px solid currentColor; color:inherit; padding:6px 12px; border-radius:8px; cursor:pointer; font:inherit; }
+.btn-logout:hover { opacity:.8; }

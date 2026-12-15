@@ -15,7 +15,7 @@ class EncargadoController extends Controller
 
     public function index(): View
     {
-        $reportes = Reporte::orderByDesc('id_reporte')
+        $reportes = Reporte::orderByDesc('id')
             ->get();
 
 
@@ -49,7 +49,7 @@ class EncargadoController extends Controller
     {
 
         $productos = Producto::with('categoria')
-            ->orderBy('id_categoria')
+            ->orderBy('categoria_id')
             ->orderBy('nombre')
             ->get();
 
@@ -75,9 +75,9 @@ class EncargadoController extends Controller
 
         $datos = $request->validate([
 
-            'id_categoria' => [
+            'categoria_id' => [
                 'required',
-                'exists:categoria,id_categoria'
+                'exists:categorias,id'
             ],
 
             'nombre' => [
@@ -114,7 +114,7 @@ class EncargadoController extends Controller
 
         Producto::create([
 
-            'id_categoria' => $datos['id_categoria'],
+            'categoria_id' => $datos['categoria_id'],
             'nombre' => $datos['nombre'],
             'descripcion' => $datos['descripcion'],
             'precio' => $datos['precio'],

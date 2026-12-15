@@ -1,61 +1,73 @@
 @extends('layouts.app')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+@endpush
+
 @section('content')
-<nav>
-    <a>
+<nav class="navbar">
+    <div class="logo">
         <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
-    </a>
+    </div>
 
-    <div>
-        <a href="{{ route('admin.index') }}">
+    <div class="navbar-center">
+        <a href="{{ route('admin.index') }}" class="nav-link active">
             Empleados
         </a>
     </div>
 
-    <div>
-        <div>
-            <span><i class="fa-solid fa-circle text-success"></i></span>
+    <div class="navbar-right">
+        <span class="status-badge">
+            <span class="status-dot"></span>
             <span>Abierto ahora</span>
-        </div>
+        </span>
 
-        <div>
-            <div><i class="fa-solid fa-circle-user fa-lg"></i></div>
+        <div class="user-info">
+            <div class="user-avatar"><i class="fa-solid fa-circle-user fa-lg"></i></div>
 
-            <div>
-                <span>
+            <div class="user-text">
+                <span class="user-name">
                     Hola, {{ $usuarioLogueado['nombre'] ?? 'ADMINISTRADOR' }}
                 </span>
 
-                <span>
+                <span class="user-role">
                     {{ $usuarioLogueado['rol'] ?? 'ADMINISTRADOR'}}
                 </span>
             </div>
         </div>
+
+        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+            @csrf
+            <button type="submit" class="logout-link" style="background:none;border:none;cursor:pointer;">
+                <i class="fa-solid fa-right-from-bracket"></i> Salir
+            </button>
+        </form>
     </div>
 </nav>
 
 
-<main>
-    <section>
+<main class="page">
+    <section class="panel">
 
-        <header>
-            <span> <i class="fa-solid fa-users-gear fa-2xl"></i> </span>
+        <header class="panel-header">
+            <span class="panel-icon"> <i class="fa-solid fa-users-gear fa-2xl"></i> </span>
 
             <div>
-                <h1>Empleados</h1>
-                <p>Gestioná el horario laboral de tus empleados.</p>
+                <h1 class="panel-title">Empleados</h1>
+                <p class="panel-subtitle">Gestioná las cuentas y el estado de tus empleados.</p>
             </div>
 
         </header>
 
+        <div class="table-wrapper">
         <table>
             <thead>
                 <tr>
                     <th>Empleado</th>
-                    <th>Puesto</th>
+                    <th>Rol</th>
                     <th>Estado</th>
-                    <th>Horario</th>
+                    <th>Email</th>
                     <th>Acciones</th>
                 </tr>
 
@@ -64,40 +76,35 @@
             <tbody>
                 @forelse ($empleados as $empleado)
                     <tr>
-                        <td>{{ $empleado['nombre'] }}</td>
-                        <td>{{ $empleado['puesto'] }}</td>
-                        
+                        <td>{{ $empleado->nombre }} {{ $empleado->apellido }}</td>
+                        <td>{{ ucfirst(strtolower($empleado->rol)) }}</td>
+
                         <td>
-                            <select name="estado" class="estado">
-                                @foreach ($estados as $estado)
-                                    <option value="{{ $estado }}" @selected($empleado['estado'] == $estado)>
-                                        {{ ucfirst($estado) }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <span class="estado {{ $empleado->estado }}">{{ ucfirst($empleado->estado) }}</span>
                         </td>
-                        
-                        <td>{{ $empleado['horario'] }}</td>
-                        
+
+                        <td>{{ $empleado->email }}</td>
+
                         <td>
-                            <a href="{{ route('admin.edit', $usuario->id_usuario) }}">
-                                <i class="fa-solid fa-user-pen"></i>
-                                Editar
+                            <a href="{{ route('admin.edit', $empleado->id_usuario) }}" class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen-to-square"></i>
                             </a>
 
-                            <form action="{{ route('admin.destroy', $empleado['id']) }}" method="POST" style="display:inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" onclick="return confirm('¿Confirmas eliminar este empleado?')">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                    Eliminar
-                                </button>
-                            </form>
+                            @if ($empleado->id_usuario !== auth()->id())
+                                <form action="{{ route('admin.destroy', $empleado->id_usuario) }}" method="POST" style="display:inline"
+                                      onsubmit="return confirm('¿Eliminar a {{ e($empleado->nombre) }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" title="Eliminar" style="background:none;border:none;cursor:pointer;color:inherit;">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            @endif
                         </td>
 
                     </tr>
 
-                    @empty
+                @empty
                     <tr>
                         <td colspan="5"><i class="fa-solid fa-circle-info"></i>No hay empleados registrados.</td>
                     </tr>
@@ -106,34 +113,15 @@
             </tbody>
 
         </table>
+        </div>
 
-        <footer>
-            <a href="{{ route('admin.create') }}"> <i class="fa-solid fa-user-plus"></i></a>
+        {{ $empleados->links() }}
+
+        <footer class="panel-footer">
+            <a href="{{ route('admin.create') }}" class="btn-add" title="Agregar empleado"> <i class="fa-solid fa-user-plus"></i></a>
 
         </footer>
 
-    </section>  
+    </section>
 </main>
-
-
-<script>
-
-    document.querySelectorAll('.estado').forEach(select => {
-        select.addEventListener('change', function() {
-
-            this.classList.remove(
-                'activo',
-                'licencia',
-                'inactivo'
-            );
-
-            this.classList.add(
-                this.value.toLowerCase()
-            );
-
-        });
-
-    });
-
-</script>
 @endsection

@@ -11,14 +11,26 @@ class CocinaController extends Controller
 {
     public function index(): View
     {
-        $pedidos = Pedido::with(['detalles.producto'])
+        $pedidos = Pedido::with(['detalles.producto', 'pedidoMesa.mesa'])
             ->whereIn('estado', [
-                'PENDIENTE',
-                'EN_PREPARACION',
-                'LISTO'
+                'pendiente',
+                'en_preparacion',
+                'disponible',
             ])
-            ->orderBy('fecha', 'asc')
-            ->get();
+            ->orderBy('created_at', 'asc')
+            ->paginate(6)
+            ->through(fn (Pedido $pedido) => [
+                'id' => $pedido->id,
+                'mesa' => $pedido->pedidoMesa?->mesa
+                    ? 'Mesa ' . $pedido->pedidoMesa->mesa->numero
+                    : ($pedido->origen === 'cliente' ? 'Retiro en local' : 'Mostrador'),
+                'creado_hace' => $pedido->created_at->diffForHumans(null, true),
+                'estado' => $pedido->estado,
+                'items' => $pedido->detalles->map(fn ($d) => [
+                    'nombre' => $d->producto->nombre ?? 'Producto eliminado',
+                    'cantidad' => $d->cantidad,
+                ])->all(),
+            ]);
 
 
         $stock = Producto::where('activo', 1)
@@ -27,13 +39,13 @@ class CocinaController extends Controller
             ->map(function ($producto) {
 
                 return [
-                    'id' => $producto->id_producto,
+                    'id' => $producto->id,
                     'nombre' => $producto->nombre,
                     'stock' => $producto->stock,
-                    'estado' => $producto->stock <= 5 
+                    'estado' => $producto->stock <= 5
                         ? 'critico'
-                        : ($producto->stock <= 15 
-                            ? 'bajo' 
+                        : ($producto->stock <= 15
+                            ? 'bajo'
                             : 'bueno'),
                 ];
 

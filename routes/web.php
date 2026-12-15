@@ -13,7 +13,18 @@ use App\Http\Controllers\AdminController;
 
 
 Route::get('/', function () {
-    return redirect()->route('login');
+    if (!auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    return redirect(match (auth()->user()->rol) {
+        'ADMINISTRADOR' => route('admin.index'),
+        'COCINERO'      => route('cocina.index'),
+        'RECEPCIONISTA' => route('recepcion.index'),
+        'ENCARGADO'     => route('encargado.index'),
+        'CLIENTE'       => route('cliente.index'),
+        default         => route('login'),
+    });
 });
 
 
@@ -47,7 +58,8 @@ Route::middleware(['auth', 'role:CLIENTE'])->prefix('cliente')->name('cliente.')
         Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito');
 
         Route::prefix('carrito')->name('carrito.')->group(function () {
-            Route::post('/update', [CarritoController::class, 'update'])->name('update');
+            Route::post('/agregar', [CarritoController::class, 'agregar'])->name('agregar');
+            Route::post('/actualizar', [CarritoController::class, 'actualizar'])->name('actualizar');
             Route::post('/checkout', [CarritoController::class, 'checkout'])->name('checkout');
         });
 
@@ -74,6 +86,7 @@ Route::middleware(['auth', 'role:ENCARGADO'])->prefix('encargado')->name('encarg
 
         Route::post('/menu', [EncargadoController::class, 'storeProducto'])->name('menu.store');
         Route::put('/menu/{id}', [EncargadoController::class, 'updateProducto'])->name('menu.update');
+        Route::delete('/menu/{id}', [EncargadoController::class, 'destroyProducto'])->name('menu.destroy');
 
     });
 
@@ -107,8 +120,8 @@ Route::middleware(['auth', 'role:ADMINISTRADOR'])->prefix('admin')->name('admin.
 
     });
 
-// Estado de Pedidos
-Route::middleware('auth')->group(function () {
+// Estado de Pedidos (solo personal que gestiona pedidos)
+Route::middleware(['auth', 'role:COCINERO,RECEPCIONISTA'])->group(function () {
 
     Route::patch('/pedidos/{id}/estado', [PedidoController::class, 'updateStatus'])
         ->name('pedidos.update-status');

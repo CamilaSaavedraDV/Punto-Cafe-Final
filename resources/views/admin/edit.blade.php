@@ -1,9 +1,5 @@
 @extends('layouts.app')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ resources('css/admin.css') }}">
-@endpush
-
 @section('content')
 <nav>
 
@@ -25,12 +21,15 @@
             <h1><i class="fa-solid fa-user-pen"></i>Editar empleado</h1>
         </header>
 
-        <form method="POST" action="{{ route('admin.update', $empleado->id) }}">
+        <form method="POST" action="{{ route('admin.update', $empleado->id_usuario) }}">
             @csrf
             @method('PUT')
 
             <div>
-                <label for="nombre">Nombre completo</label>
+                <label for="nombre">Nombre</label>
+                @error('nombre')
+                    <span>* {{ $message }}</span>
+                @enderror
 
                 <div>
                     <i class="fa-solid fa-user"></i>
@@ -45,86 +44,129 @@
             </div>
 
             <div>
-                <label for="puesto">Puesto</label>
+                <label for="apellido">Apellido</label>
+                @error('apellido')
+                    <span>* {{ $message }}</span>
+                @enderror
 
                 <div>
-                    <i class="fa-solid fa-briefcase"></i>
+                    <i class="fa-solid fa-user"></i>
 
                     <input
-                        id="puesto"
+                        id="apellido"
                         type="text"
-                        name="puesto"
-                        value="{{ old('puesto', $empleado->puesto) }}"
+                        name="apellido"
+                        value="{{ old('apellido', $empleado->apellido) }}"
                     >
                 </div>
             </div>
 
             <div>
-                <label for="horario">Horario</label>
+                <label for="telefono">Teléfono</label>
+                @error('telefono')
+                    <span>* {{ $message }}</span>
+                @enderror
 
                 <div>
-                    <i class="fa-regular fa-clock"></i>
+                    <i class="fa-solid fa-phone"></i>
 
                     <input
-                        id="horario"
+                        id="telefono"
                         type="text"
-                        name="horario"
-                        value="{{ old('horario', $empleado->horario) }}"
+                        name="telefono"
+                        value="{{ old('telefono', $empleado->telefono) }}"
                     >
                 </div>
             </div>
 
-            @if ($empleado->usuario)
-                <div>
-                    <label for="email">Email de acceso</label>
-                    @error('email')
-                        <span>* {{ $message }}</span>
-                    @enderror
-
-                    <div>
-                        <i class="fa-solid fa-envelope"></i>
-
-                        <input
-                            id="email"
-                            type="email"
-                            name="email"
-                            value="{{ old('email', $empleado->usuario->email) }}"
-                        >
-                    </div>
-                </div>
+            <div>
+                <label for="direccion">Dirección</label>
+                @error('direccion')
+                    <span>* {{ $message }}</span>
+                @enderror
 
                 <div>
-                    <label for="rol">Rol en el sistema</label>
+                    <i class="fa-solid fa-location-dot"></i>
 
-                    <div>
-                        <i class="fa-solid fa-user-tag"></i>
-
-                        <select id="rol" name="rol">
-                            @foreach (['ADMIN', 'COCINERO', 'RECEPCIONISTA', 'ENCARGADO'] as $rol)
-                                <option value="{{ $rol }}" @selected(old('rol', $empleado->usuario->rol) === $rol)>{{ $rol }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <input
+                        id="direccion"
+                        type="text"
+                        name="direccion"
+                        value="{{ old('direccion', $empleado->direccion) }}"
+                    >
                 </div>
+            </div>
+
+            <div>
+                <label for="email">Email de acceso</label>
+                @error('email')
+                    <span>* {{ $message }}</span>
+                @enderror
 
                 <div>
-                    <label for="password">Nueva contraseña</label>
-                    @error('password')
-                        <span>* {{ $message }}</span>
-                    @enderror
+                    <i class="fa-solid fa-envelope"></i>
 
-                    <div>
-                        <i class="fa-solid fa-lock"></i>
-
-                        <input
-                            id="password"
-                            type="password"
-                            name="password"
-                            placeholder="Dejar vacío para no cambiarla"
-                        >
-                    </div>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email', $empleado->email) }}"
+                    >
                 </div>
-            @endif
+            </div>
+
+            <div>
+                <label for="rol">Rol en el sistema</label>
+                @error('rol')
+                    <span>* {{ $message }}</span>
+                @enderror
+
+                <div>
+                    <i class="fa-solid fa-user-tag"></i>
+
+                    <select id="rol" name="rol">
+                        @foreach ($roles as $rol)
+                            <option value="{{ $rol }}" @selected(old('rol', $empleado->rol) === $rol)>{{ $rol }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="estado">Estado</label>
+                @error('estado')
+                    <span>* {{ $message }}</span>
+                @enderror
+
+                <div>
+                    <i class="fa-solid fa-toggle-on"></i>
+
+                    <select id="estado" name="estado">
+                        @foreach ($estados as $estado)
+                            <option value="{{ $estado }}" @selected(old('estado', $empleado->estado) === $estado)>{{ ucfirst($estado) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="password">Nueva contraseña</label>
+                @error('password')
+                    <span>* {{ $message }}</span>
+                @enderror
+
+                <div>
+                    <i class="fa-solid fa-lock"></i>
+
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        placeholder="Dejar vacío para no cambiarla"
+                        value="{{ old('password', '') }}"
+                    >
+                </div>
+            </div>
 
             <button type="submit"> <i class="fa-solid fa-floppy-disk"></i> Actualizar</button>
 

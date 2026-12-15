@@ -5,207 +5,118 @@
 @endpush
 
 @section('content')
-
-<header>
-    <div>
-        <div>
-            <a>
-                <i class="fa-solid fa-mug-hot"></i>
-                <span>PUNTO CAFÉ</span>
-            </a>
-        </div>
-
-        <nav>
-            <a href="{{ route('cliente.index') }}">Productos</a>
-            <a href="{{ route('cliente.mispedidos') }}">Mis pedidos</a>
-            <a href="{{ route('cliente.reportes') }}">Reportes</a>
+<header class="main-header">
+    <div class="header-container">
+        <a class="logo" href="{{ route('cliente.index') }}"><i class="fa-solid fa-mug-hot"></i> PUNTO CAFÉ</a>
+        <nav class="navbar-center">
+            <a class="nav-link" href="{{ route('cliente.index') }}">Productos</a>
+            <a class="nav-link active" href="{{ route('cliente.mispedidos') }}">Mis pedidos</a>
+            <a class="nav-link" href="{{ route('cliente.reportes') }}">Reportes</a>
         </nav>
-
-        <div>
-            <div>
-                <i class="fa-solid fa-circle text-success"></i>
-                <span>Abierto ahora</span>
-
-            </div>
-
-            <div>
-                <a href="{{ route('cliente.carrito') }}">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                </a>
-            </div>
-
-            <div>
-                <i class="fa-solid fa-circle-user fa-lg"></i>
-
-                <div>
-                    <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
-                    <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}
-
-                    <i class="fa-solid fa-chevron-down"></i>
+        <div class="navbar-right">
+            <div class="status-badge"><span class="status-dot"></span>Abierto ahora</div>
+            <a class="cart-icon" href="{{ route('cliente.carrito') }}"><i class="fa-solid fa-cart-shopping"></i></a>
+            <div class="user-info">
+                <div class="user-avatar"><i class="fa-solid fa-circle-user"></i></div>
+                <div class="user-text">
+                    <span class="user-name">Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
+                    <span class="user-role">{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
                 </div>
-
             </div>
-
+            @include('partials.logout')
         </div>
     </div>
 </header>
 
-<main>
-    <div>
-        <section>
-
-            <div>
-                <i class="fa-solid fa-clock-rotate-left fa-2xl"></i>
-
-                <div>
-
-                    <h1> Mis pedidos</h1>
-                    <p>Seguí el estado de tus pedidos</p>
-
+<main class="page">
+    <div class="panel">
+        <div class="panel-content-wrapper">
+            <section class="panel-left-content">
+                <div class="panel-header">
+                    <i class="fa-solid fa-clock-rotate-left panel-icon"></i>
+                    <div>
+                        <h1 class="panel-title">Mis pedidos</h1>
+                        <p class="panel-subtitle">Seguí el estado de tus pedidos</p>
+                    </div>
                 </div>
-            </div>
 
-            <div>
+                <div class="filters">
+                    <button class="filter-btn active" type="button">Todos <span class="badge">2</span></button>
+                    <button class="filter-btn" type="button">Pendientes <span class="badge">1</span></button>
+                    <button class="filter-btn" type="button">En preparación <span class="badge">0</span></button>
+                    <button class="filter-btn" type="button">Disponibles <span class="badge">0</span></button>
+                    <button class="filter-btn" type="button">Entregados <span class="badge">1</span></button>
+                    <button class="filter-btn" type="button">Cancelados <span class="badge">0</span></button>
+                </div>
 
-                <button>Todos <span>2</span></button>
-                <button>Pendientes <span>1</span></button>
-                <button>En preparación <span>0</span></button>
-                <button>Disponibles <span>0</span></button>
-                <button>Entregados <span>1</span></button>
-                <button>Cancelados <span>0</span></button>
-
-            </div>
-
-
-            <div>
-                <article>
-                    <div>
-
-                        <div>
-                            <h2>Pedido #21</h2>
-                            <span>Pendiente</span>
+                <div class="orders-list">
+                    <article class="order-card">
+                        <div class="order-top">
+                            <div>
+                                <h2 class="order-title">Pedido #21</h2>
+                                <span class="tag tag-pending">Pendiente</span>
+                            </div>
+                            <div class="order-right">
+                                <span class="order-price">$27.000</span>
+                                <span class="order-meta">3 productos</span>
+                            </div>
                         </div>
-
-                        <div>
-                            <span>$27.000</span>
-                            <span>3 productos</span>
+                        <div class="order-info-rows">
+                            <p class="order-detail-text"><i class="fa-solid fa-location-dot"></i> Consumo en local - Mesa 5</p>
+                            <p class="order-detail-text"><i class="fa-regular fa-clock"></i> Hace 3 min</p>
                         </div>
-
-                    </div>
-
-                    <div>
-                        <p><i class="fa-solid fa-location-dot"></i>
-                            Consumo en local - Mesa 5
-                        </p>
-
-                        <p><i class="fa-regular fa-clock"></i>
-                            Hace 3 min
-                        </p>
-
-                    </div>
-
-                    <div>
-
-                        <span><i class="fa-solid fa-circle-info"></i>
-                            Disponible cuando esté entregado
-                        </span>
-
-                        <div>
-
-                            <button><i class="fa-solid fa-eye"></i>Ver detalle</button>
-
-                            <button disabled>
-                                <i class="fa-solid fa-rotate-right"></i>
-                                Comprar de nuevo
-                            </button>
-
+                        <div class="order-bottom">
+                            <span class="order-warning-text"><i class="fa-solid fa-circle-info"></i> Disponible cuando esté entregado</span>
+                            <div class="order-actions">
+                                <button class="btn-outline" type="button"><i class="fa-solid fa-eye"></i> Ver detalle</button>
+                                <button class="btn-outline" type="button" disabled><i class="fa-solid fa-rotate-right"></i> Comprar de nuevo</button>
+                            </div>
                         </div>
-                    </div>
-                </article>
+                    </article>
 
-            
-                <article>
-                    <div>
-                        
-                        <div>
-                            <h2>Pedido #13</h2>
-                            <span>Entregado</span>
+                    <article class="order-card">
+                        <div class="order-top">
+                            <div>
+                                <h2 class="order-title">Pedido #13</h2>
+                                <span class="tag tag-delivered">Entregado</span>
+                            </div>
+                            <div class="order-right">
+                                <span class="order-price">$16.000</span>
+                                <span class="order-meta">2 productos</span>
+                            </div>
                         </div>
-
-                        <div>
-                            <span>$16.000</span>
-                            <span>2 productos</span>
+                        <div class="order-info-rows">
+                            <p class="order-detail-text"><i class="fa-solid fa-bag-shopping"></i> Retiro en local</p>
+                            <p class="order-detail-text"><i class="fa-regular fa-clock"></i> Hace 3 días</p>
                         </div>
-
-                    </div>
-
-                    <div>
-                        <p><i class="fa-solid fa-bag-shopping"></i>
-                            Retiro en local
-                        </p>
-
-                        <p><i class="fa-regular fa-clock"></i>
-                            Hace 3 días
-                        </p>
-
-                    </div>
-
-                    <div>
-                        <div>
-
-                            <button><i class="fa-solid fa-eye"></i> Ver detalle</button>
-
-                            <button>
-                                <i class="fa-solid fa-rotate-right"></i>
-                                Comprar de nuevo
-                            </button>
-
+                        <div class="order-bottom">
+                            <span class="order-warning-text"></span>
+                            <div class="order-actions">
+                                <button class="btn-outline" type="button"><i class="fa-solid fa-eye"></i> Ver detalle</button>
+                                <button class="btn-outline" type="button"><i class="fa-solid fa-rotate-right"></i> Comprar de nuevo</button>
+                            </div>
                         </div>
+                    </article>
+                </div>
 
-                    </div>
+                <div class="center-footer-action">
+                    <a class="btn-continue" href="{{ route('cliente.index') }}"><i class="fa-solid fa-store"></i> Seguir comprando</a>
+                </div>
+            </section>
 
-                </article>
-
-            </div>
-
-        
-            <div> 
-                <a href="{{ route('cliente.index') }}">
-                    <button><i class="fa-solid fa-store"></i>Seguir comprando</button>
-                </a>
-            </div>
-
-        </section>
-
-        <aside>
-            <div>
-                <i class="fa-solid fa-receipt fa-2xl"></i>
-
-                <h2>
-                    Tenés 3 pedidos realizados
-                </h2>
-
-                <p>
-                    <i class="fa-regular fa-clock"></i>
-                    Última actualización: hace 1 min
-                </p>
-
-                <button onclick="window.location.reload();">
-                    <i class="fa-solid fa-rotate"></i>
-                    Refrescar pedidos
-                </button>
-
-
-            </div>
-
-            <div>
-                <i class="fa-solid fa-kitchen-set"></i>
-                <h3>Te avisaremos cuando tu pedido esté listo para retirar</h3>
-                <p>Presentá tu número de pedido en caja para retirarlo. ¡Gracias!</p>
-
-            </div>
-
-        </aside>
+            <aside class="info-sidebar">
+                <div>
+                    <div class="info-header"><i class="fa-solid fa-receipt info-emoji"></i><h2>Tenés 3 pedidos realizados</h2></div>
+                    <p class="info-desc"><i class="fa-regular fa-clock"></i> Última actualización: hace 1 min</p>
+                    <button class="btn-refresh" type="button" onclick="window.location.reload();"><i class="fa-solid fa-rotate"></i> Refrescar pedidos</button>
+                </div>
+                <div class="info-footer-illustration">
+                    <i class="fa-solid fa-kitchen-set info-emoji"></i>
+                    <h3>Te avisaremos cuando tu pedido esté listo para retirar</h3>
+                    <p>Presentá tu número de pedido en caja para retirarlo. ¡Gracias!</p>
+                </div>
+            </aside>
+        </div>
     </div>
 </main>
 @endsection

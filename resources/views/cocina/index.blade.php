@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/cocina.css') }}">
+@endpush
+
 @section('content')
 <nav>
     <a>
@@ -45,63 +49,63 @@
 
 </nav>
 
-<main>
+<main class="cocina-container">
 
     <section>
 
-        <header>
+        <header class="cocina-header">
 
-            <h1><i class="fa-solid fa-kitchen-set"></i>Cocina</h1>
+            <h2><i class="fa-solid fa-kitchen-set"></i> Cocina</h2>
             <p>Gestioná los pedidos y el stock de productos.</p>
 
         </header>
 
-        <div>
+        <div class="cocina-filtros">
 
-            <button>
+            <button class="filtro-item active">
                 Todos
                 <span>7</span>
             </button>
 
-            <button>
+            <button class="filtro-item">
                 Pendientes
                 <span>{{ $resumen['pendiente'] ?? 0 }}</span>
             </button>
 
-            <button>
+            <button class="filtro-item">
                 En preparación
                 <span>{{ $resumen['en_preparacion'] ?? 0 }}</span>
             </button>
 
-            <button>
+            <button class="filtro-item">
                 Disponibles
                 <span>{{ $resumen['disponible'] ?? 0 }}</span>
             </button>
 
-            <button>
+            <button class="filtro-item">
                 Cancelados
                 <span>{{ $resumen['cancelado'] ?? 0 }}</span>
             </button>
 
         </div>
 
-        <div>
+        <div class="cocina-lista-tarjetas">
 
             @forelse ($pedidos ?? [] as $pedido)
-                <article>
-                    <header>
+                <article class="tarjeta-pedido">
+                    <header class="tarjeta-header">
                         <div>
-                            <h2>Pedido #{{ $pedido['id'] }}</h2>
-                            <span>
+                            <h3>Pedido #{{ $pedido['id'] }}</h3>
+                            <span class="tarjeta-mesa">
                                 <i class="fa-solid fa-chair"></i>
                                 Mesa {{ $pedido['mesa'] }}
                             </span>
                         </div>
 
-                        <div>
-                            <span><i class="fa-regular fa-clock"></i>Hace {{ $pedido['creado_hace'] }}</span>
+                        <div class="tarjeta-meta">
+                            <span class="tarjeta-tiempo"><i class="fa-regular fa-clock"></i>Hace {{ $pedido['creado_hace'] }}</span>
 
-                            <span class="{{ match($pedido['estado']) {
+                            <span class="badge-estado {{ match($pedido['estado']) {
                                 'en_preparacion' => 'tag-prep',
                                 'disponible'     => 'tag-available',
                                 'cancelado'      => 'tag-cancelled',
@@ -112,36 +116,36 @@
                         </div>
                     </header>
 
-                    <ul>
+                    <ul class="tarjeta-items">
                         @foreach ($pedido['items'] as $item)
                             <li><i class="fa-solid fa-angle-right"></i>
                                 {{ $item['nombre'] }}
-                                <span>x{{ $item['cantidad'] }}</span>
+                                <span class="item-cant">x{{ $item['cantidad'] }}</span>
                             </li>
                         @endforeach
                     </ul>
 
-                    <footer>
+                    <footer class="tarjeta-botones">
                         @if ($pedido['estado'] === 'pendiente')
                             <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado" value="en_preparacion">
-                                <button type="submit">Iniciar preparación</button>
+                                <button class="btn-accion btn-iniciar" type="submit">Iniciar preparación</button>
                             </form>
                         @elseif ($pedido['estado'] === 'en_preparacion')
                             <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado" value="disponible">
-                                <button type="submit">Marcar disponible</button>
+                                <button class="btn-accion btn-disponible" type="submit">Marcar disponible</button>
                             </form>
                         @elseif ($pedido['estado'] === 'disponible')
                             <form method="POST" action="{{ route('pedidos.update-status', $pedido['id']) }}" style="display:inline">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado" value="entregado">
-                                <button type="submit">Listo para retirar</button>
+                                <button class="btn-accion btn-listo" type="submit">Listo para retirar</button>
                             </form>
                         @endif
 
@@ -150,7 +154,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado" value="cancelado">
-                                <button type="submit">Cancelar</button>
+                                <button class="btn-accion btn-cancelar-pedido" type="submit">Cancelar</button>
                             </form>
                         @endif
                     </footer>
@@ -172,38 +176,38 @@
         </footer>
     </section>
 
-    <aside>
+    <aside class="cocina-sidebar">
         <section>
             <header>
 
-                <h2><i class="fa-solid fa-chart-pie"></i>
+                <h3 class="sidebar-titulo"><i class="fa-solid fa-chart-pie"></i>
                     Resumen de pedidos
-                </h2>
+                </h3>
 
             </header>
 
-            <div>
+            <div class="resumen-grid">
 
-                <article>
-                    <span>{{ $resumen['pendiente'] ?? 0 }}</span>
+                <article class="resumen-card">
+                    <span class="resumen-cantidad">{{ $resumen['pendiente'] ?? 0 }}</span>
                     <span>Pendientes</span>
                     <div><i class="fa-solid fa-clock"></i></div>
                 </article>
 
-                <article>
-                    <span>{{ $resumen['en_preparacion'] ?? 0 }}</span>
+                <article class="resumen-card">
+                    <span class="resumen-cantidad">{{ $resumen['en_preparacion'] ?? 0 }}</span>
                     <span>En preparación</span>
                     <div><i class="fa-solid fa-fire"></i></div>
                 </article>
 
-                <article>
-                    <span>{{ $resumen['disponible'] ?? 0 }}</span>
+                <article class="resumen-card">
+                    <span class="resumen-cantidad">{{ $resumen['disponible'] ?? 0 }}</span>
                     <span>Disponibles</span>
                     <div><i class="fa-solid fa-bell"></i></div>
                 </article>
 
-                <article>
-                    <span>{{ $resumen['cancelado'] ?? 0 }}</span>
+                <article class="resumen-card">
+                    <span class="resumen-cantidad">{{ $resumen['cancelado'] ?? 0 }}</span>
                     <span>Cancelados</span>
                     <div><i class="fa-solid fa-ban"></i></div>
                 </article>
@@ -214,15 +218,15 @@
 
         <section>
 
-            <header>
+            <header class="stock-panel-header">
 
-                <h2><i class="fa-solid fa-boxes-stacked"></i>
+                <h3 class="sidebar-titulo"><i class="fa-solid fa-boxes-stacked"></i>
                     Stock de productos
-                </h2>
+                </h3>
 
                <div>
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input
+                    <input class="stock-buscador"
                         type="text"
                         placeholder="Buscar productos..."
                     >
@@ -230,24 +234,24 @@
 
             </header>
 
-            <div>
+            <div class="stock-lista">
 
                 @forelse ($stock ?? [] as $producto)
-                    <article>
-                        <div>
-                            <span><i class="fa-solid fa-box"></span>
+                    <article class="stock-linea">
+                        <div class="stock-linea-izq">
+                            <span><i class="fa-solid fa-box"></i></span>
                             <span>{{ $producto['nombre'] }}</span>
                         </div>
 
-                        <div>
-                            <span><i class="fa-solid fa-xmark"></i>{{ $producto['stock'] }}</span>
+                        <div class="stock-linea-der">
+                            <span class="stock-num"><i class="fa-solid fa-xmark"></i>{{ $producto['stock'] }}</span>
 
                             @if ($producto['stock'] <= 10)
-                                <span class="nivel-critico">Stock crítico</span>
+                                <span class="stock-badge-nivel nivel-critico">Stock crítico</span>
                             @elseif ($producto['stock'] <= 26)
-                                <span class="nivel-bajo">Stock bajo</span>
+                                <span class="stock-badge-nivel nivel-bajo">Stock bajo</span>
                             @else
-                                <span class="nivel-ok">Buen nivel</span>
+                                <span class="stock-badge-nivel nivel-ok">Buen nivel</span>
                             @endif
 
                             <span><i class="fa-solid fa-ellipsis-vertical"></i></span>

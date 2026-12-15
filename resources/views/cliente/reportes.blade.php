@@ -5,65 +5,64 @@
 @endpush
 
 @section('content')
-<nav>
-    <a>
+<header class="main-header"><nav class="header-container">
+    <a class="logo" href="{{ route('cliente.index') }}">
         <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
     </a>
 
-    <div>
-        <a href="{{ route('cliente.index') }}">Productos</a>
-        <a href="{{ route('cliente.mispedidos') }}">Mis pedidos</a>
-        <a href="{{ route('cliente.reportes') }}">Reportes</a>
+    <div class="navbar-center">
+        <a class="nav-link" href="{{ route('cliente.index') }}">Productos</a>
+        <a class="nav-link" href="{{ route('cliente.mispedidos') }}">Mis pedidos</a>
+        <a class="nav-link active" href="{{ route('cliente.reportes') }}">Reportes</a>
     </div>
 
-    <div>
-        <div>
-            <i class="fa-solid fa-circle-user fa-lg"></i>
+    <div class="navbar-right">
+        <div class="user-info">
+            <i class="fa-solid fa-circle-user fa-lg user-avatar"></i>
             <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
             <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
             <i class="fa-solid fa-chevron-down"></i>
         </div>
     </div>
 
-</nav>
+</nav></header>
 
-<main>
-    <div>
-        <div>
-            <div>
-                <div>
-                    <i class="fa-solid fa-comment-dots"></i>
-                    <h1>Reportes</h1>
-                    <p>Envianos tu consulta, sugerencia o incidencia</p>
+<main class="page">
+    <div class="panel">
+        <div class="panel-content-wrapper">
+            <div class="panel-left-content">
+                <div class="panel-header">
+                    <i class="fa-solid fa-comment-dots panel-icon"></i>
+                    <h1 class="panel-title">Reportes</h1>
+                    <p class="panel-subtitle">Envianos tu consulta, sugerencia o incidencia</p>
                 </div>
-            </div>
 
-            <div>
-                <aside>
-                    <div>
-                        <i class="fa-solid fa-comments"></i>
+                <div class="form-card">
+                <aside class="info-sidebar">
+                    <div class="info-header">
+                        <i class="fa-solid fa-comments info-emoji"></i>
                         <h2>Tu opinión nos importa</h2>
                     </div>
-                    <p>Contanos cómo podemos mejorar tu experiencia en <strong>PUNTO CAFÉ</strong></p>
-                    <div>
+                    <p class="info-desc">Contanos cómo podemos mejorar tu experiencia en <strong>PUNTO CAFÉ</strong></p>
+                    <div class="info-footer">
                         <i class="fa-solid fa-shield-halved"></i>
                         <p>Tus datos están protegidos y serán usados únicamente para responderte.</p>
                     </div>
                 </aside>
 
-                <form action="{{ route('cliente.reportes.store') }}" method="POST" novalidate>
+                <form class="report-form" action="{{ route('cliente.reportes.store') }}" method="POST" novalidate>
                     @csrf
 
-                    <div>
+                    <div class="form-group">
                         <label for="nombre">Nombre</label>
                         @error('nombre')
                             <span>* {{ $message }}</span>
                         @enderror
 
-                        <div>
-                            <i class="fa-solid fa-user"></i>
-                            <input 
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user input-emoji"></i>
+                            <input class="form-control"
                                 type="text" 
                                 id="nombre" 
                                 name="nombre" 
@@ -73,15 +72,15 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div class="form-group">
                         <label for="apellido">Apellido</label>
                         @error('apellido')
                             <span>* {{ $message }}</span>
                         @enderror
 
-                        <div>
-                            <i class="fa-solid fa-user"></i>
-                            <input 
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user input-emoji"></i>
+                            <input class="form-control"
                                 type="text" 
                                 id="apellido" 
                                 name="apellido" 
@@ -91,15 +90,15 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div class="form-group">
                         <label for="email">Email</label>
                         @error('email')
                             <span>* {{ $message }}</span>
                         @enderror
                         
-                        <div>
-                            <i class="fa-solid fa-envelope"></i>
-                            <input 
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-envelope input-emoji"></i>
+                            <input class="form-control"
                                 type="email" 
                                 id="email" 
                                 name="email" 
@@ -109,14 +108,14 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div class="form-group">
                         <label for="reporte">Reporte</label>
                         @error('reporte')
                             <span>* {{ $message }}</span>
                         @enderror
-                        <div>
-                            <i class="fa-solid fa-pen-to-square"></i>
-                            <textarea 
+                        <div class="input-wrapper alignment-top">
+                            <i class="fa-solid fa-pen-to-square input-emoji"></i>
+                            <textarea class="form-control"
                                 id="reporte" 
                                 name="reporte" 
                                 placeholder="Contanos tu consulta, sugerencia o incidencia..." 
@@ -125,10 +124,11 @@
                         </div>
                     </div>
 
-                    <button type="submit">
+                    <button class="btn-submit" type="submit">
                         <i class="fa-solid fa-paper-plane"></i> Enviar reporte
                     </button>
                 </form>
+                </div>
             </div>
         </div>
     </div>

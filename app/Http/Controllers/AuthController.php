@@ -32,10 +32,13 @@ class AuthController extends Controller
         ]);
 
 
+        // Solo pueden ingresar usuarios con estado "activo".
+        $credenciales['estado'] = 'activo';
+
         if (!Auth::attempt($credenciales)) {
             return back()
                 ->withInput($request->only('email'))
-                ->with('error', 'Correo o contraseña incorrectos.');
+                ->with('error', 'Correo o contraseña incorrectos, o usuario inactivo.');
         }
 
 
@@ -73,7 +76,6 @@ class AuthController extends Controller
 
         $usuario = Usuario::create([
             'nombre' => $datos['nombre'],
-            'apellido' => $datos['apellido'],
             'telefono' => $datos['telefono'],
             'email' => $datos['email'],
             'direccion' => $datos['direccion'],

@@ -10,11 +10,11 @@ class PedidoController extends Controller
 {
 
     private array $estadosPermitidos = [
-        'PENDIENTE',
-        'EN_PREPARACION',
-        'LISTO',
-        'ENTREGADO',
-        'CANCELADO'
+        'pendiente',
+        'en_preparacion',
+        'disponible',
+        'entregado',
+        'cancelado',
     ];
 
 
@@ -37,6 +37,8 @@ class PedidoController extends Controller
         ]);
 
 
+
+        abort_unless(ctype_digit((string) $id), 404);
 
         $pedido = Pedido::findOrFail($id);
 
