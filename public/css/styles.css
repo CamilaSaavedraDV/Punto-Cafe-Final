@@ -196,3 +196,13 @@ a.pag-item:hover { background:#f3dccd; }
 .form-logout { display:inline; }
 .btn-logout { background:none; border:1px solid currentColor; color:inherit; padding:6px 12px; border-radius:8px; cursor:pointer; font:inherit; }
 .btn-logout:hover { opacity:.8; }
+
+
+/* Los elementos con el atributo hidden (filtros y buscadores) deben ocultarse
+   aunque su clase les defina display:flex */
+[hidden] { display: none !important; }
+
+
+/* Los elementos con el atributo hidden (filtros y buscadores) deben ocultarse
+   aunque su clase les defina display:flex */
+[hidden] { display: none !important; }

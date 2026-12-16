@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/cliente.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cliente.css') }}?v={{ filemtime(public_path('css/cliente.css')) }}">
 @endpush
 
 @section('content')
@@ -15,7 +15,11 @@
         </nav>
         <div class="navbar-right">
             <div class="user-info">
-                <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
+                <div class="user-avatar"><i class="fa-solid fa-circle-user fa-lg"></i></div>
+                <div class="user-text">
+                    <span class="user-name">Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
+                    <span class="user-role">{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
+                </div>
             </div>
             @include('partials.logout')
         </div>

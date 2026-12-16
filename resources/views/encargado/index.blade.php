@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/encargado.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/encargado.css') }}?v={{ filemtime(public_path('css/encargado.css')) }}">
 @endpush
 
 @section('content')
@@ -80,6 +80,16 @@
                            <i class="fa-solid fa-paper-plane"></i> Contactar
                         </button>
 
+                        @if ($reporte['estado'] !== 'atendido')
+                            <form method="POST" action="{{ route('encargado.reportes.atender', $reporte['id']) }}" style="display:inline">
+                                @csrf
+                                @method('PATCH')
+                                <button class="btn-contactar" type="submit">
+                                    <i class="fa-solid fa-check"></i> Marcar atendido
+                                </button>
+                            </form>
+                        @endif
+
                         <span class="enc-email" id="email-{{ $loop->index }}" style="display:none">
                             <i class="fa-solid fa-envelope"></i>
                             {{ $reporte['email'] }}
@@ -143,7 +153,14 @@
                             </div>
                         </div>
 
-                        <div>
+                        <div class="enc-stock-edicion" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <form method="POST" action="{{ route('encargado.menu.update', $item['id']) }}" style="display:flex;align-items:center;gap:6px;">
+                                @csrf
+                                @method('PUT')
+                                <label for="stock-{{ $item['id'] }}" class="visually-hidden">Cantidad de {{ $item['nombre'] }}</label>
+                                <input id="stock-{{ $item['id'] }}" type="number" name="stock" min="0" step="1" value="{{ $item['stock'] }}" style="width:75px;padding:6px;border:1px solid #ccc;border-radius:6px;">
+                                <button type="submit" class="btn-contactar" title="Guardar stock"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+                            </form>
                             <span class="enc-nivel {{ match($item['nivel']) {
                                 'bueno'   => 'nivel-bueno',
                                 'bajo'    => 'nivel-bajo',

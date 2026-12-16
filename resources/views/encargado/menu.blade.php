@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/encargado.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/encargado.css') }}?v={{ filemtime(public_path('css/encargado.css')) }}">
 @endpush
 
 @section('content')
@@ -40,7 +40,7 @@
 <main class="enc-page enc-menu-page">
     <section class="enc-section">
         <header class="menu-header">
-            <span class="menu-header-icon"><i class="fa-solid fa-book-open fa-2xl"></i></span>
+            <span class="menu-header-icon"><i class="fa-solid fa-book-open"></i></span>
             <div>
                 <h2>Menú</h2>
                 <p>Mantené actualizado el menú con sus precios.</p>

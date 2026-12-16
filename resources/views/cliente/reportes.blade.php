@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/reportes.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/reportes.css') }}?v={{ filemtime(public_path('css/reportes.css')) }}">
 @endpush
 
 @section('content')
@@ -19,10 +19,11 @@
 
     <div class="navbar-right">
         <div class="user-info">
-            <i class="fa-solid fa-circle-user fa-lg user-avatar"></i>
-            <span>Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
-            <span>{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
-            <i class="fa-solid fa-chevron-down"></i>
+            <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+            <div class="user-text">
+                <span class="user-name">Hola, {{ $usuarioLogueado['nombre'] ?? 'Usuario' }}</span>
+                <span class="user-role">{{ $usuarioLogueado['rol'] ?? 'CLIENTE' }}</span>
+            </div>
         </div>
         @include('partials.logout')
     </div>
@@ -81,9 +82,9 @@
         </div>
     </div>
 
-    <footer>
-        <div>
-            <i class="fa-solid fa-headset fa-2xl"></i>
+    <footer class="help-footer">
+        <div class="help-content">
+            <i class="fa-solid fa-headset help-emoji"></i>
             <div>
                 <h3>¿Necesitas ayuda inmediata?</h3>
                 <p>Contactanos por nuestras redes o escribinos a <a href="mailto:puntocafe@gmail.com">puntocafe@gmail.com</a></p>

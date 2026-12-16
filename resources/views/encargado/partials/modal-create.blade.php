@@ -2,7 +2,7 @@
     <div class="modal">
         <h2 class="modal-titulo"><i class="fa-solid fa-square-plus"></i> Agregar nuevo producto</h2>
 
-        <form method="POST" action="{{ route('encargado.menu.store') }}">
+        <form method="POST" action="{{ route('encargado.menu.store') }}" enctype="multipart/form-data">
             @csrf
 
             <div class="modal-group">
@@ -38,6 +38,12 @@
                 <label class="modal-label" for="stock"><i class="fa-solid fa-boxes-stacked"></i> Stock inicial</label>
                 <input class="modal-input" id="stock" type="number" name="stock" min="0" step="1" value="{{ old('stock', 0) }}" required>
                 @error('stock') <span>* {{ $message }}</span> @enderror
+            </div>
+
+            <div class="modal-group">
+                <label class="modal-label" for="imagen"><i class="fa-solid fa-image"></i> Imagen (opcional)</label>
+                <input class="modal-input" id="imagen" type="file" name="imagen" accept="image/png,image/jpeg,image/webp">
+                @error('imagen') <span>* {{ $message }}</span> @enderror
             </div>
 
             <button class="modal-btn enc-btn-actualizar" type="submit"><i class="fa-solid fa-check"></i> Crear</button>

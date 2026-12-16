@@ -2,7 +2,7 @@
     <div class="modal">
         <h2 class="modal-titulo"><i class="fa-solid fa-pen-to-square"></i> Actualizar producto</h2>
 
-        <form id="form-edit-menu" method="POST" action="{{ route('encargado.menu.update', '__PRODUCT_ID__') }}">
+        <form id="form-edit-menu" method="POST" enctype="multipart/form-data" action="{{ route('encargado.menu.update', '__PRODUCT_ID__') }}">
             @csrf
             @method('PUT')
 
@@ -12,6 +12,7 @@
                 <option value="">Elegí un producto</option>
                 @foreach ($productos as $producto)
                     <option value="{{ $producto->id }}"
+                        data-categoria="{{ $producto->categoria_id }}"
                         data-nombre="{{ $producto->nombre }}"
                         data-descripcion="{{ $producto->descripcion }}"
                         data-precio="{{ $producto->precio }}"
@@ -22,6 +23,17 @@
                     </option>
                 @endforeach
             </select>
+            </div>
+
+            <div class="modal-group">
+                <label class="modal-label" for="categoria-editar">Categoría</label>
+                <select class="modal-input" id="categoria-editar" name="categoria_id">
+                    <option value="">Mantener categoría actual</option>
+                    @foreach ($categorias as $categoria)
+                        <option value="{{ $categoria->id }}">{{ $categoria->nombre }}</option>
+                    @endforeach
+                </select>
+                @error('categoria_id') <span>* {{ $message }}</span> @enderror
             </div>
 
             <div class="modal-group">
@@ -49,6 +61,13 @@
             </div>
 
             <div class="modal-group">
+                <label class="modal-label" for="imagen-editar">Cambiar imagen (opcional)</label>
+                <input class="modal-input" id="imagen-editar" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                <small>JPG, PNG o WEBP. Máximo 2 MB. Si no elegís una imagen, se conserva la actual.</small>
+                @error('imagen') <span>* {{ $message }}</span> @enderror
+            </div>
+
+            <div class="modal-group">
                 <label class="modal-label" for="activo-editar">Disponibilidad en el menú</label>
                 <select class="modal-input" id="activo-editar" name="activo">
                     <option value="">Mantener estado actual</option>
@@ -60,7 +79,7 @@
             <button class="modal-btn enc-btn-actualizar" id="guardar-producto" type="submit" disabled><i class="fa-solid fa-floppy-disk"></i> Guardar cambios</button>
         </form>
 
-        <form id="form-delete-menu" method="POST" action="{{ route('encargado.menu.destroy', '__PRODUCT_ID__') }}" onsubmit="return confirm('¿Retirar este producto del menú?')">
+        <form id="form-delete-menu" method="POST" action="{{ route('encargado.menu.destroy', '__PRODUCT_ID__') }}" onsubmit="return confirm('¿Eliminar o retirar este producto? Si tiene pedidos asociados, se conservará en el historial.');">
             @csrf
             @method('DELETE')
             <button class="enc-btn-actualizar" id="retirar-producto" type="submit" disabled><i class="fa-solid fa-trash"></i> Retirar producto</button>
@@ -84,6 +103,7 @@ function actualizarActionForm(id, cargarDatos = true) {
     document.getElementById('form-edit-menu').action = updateUrl;
     document.getElementById('form-delete-menu').action = deleteUrl;
     if (cargarDatos) {
+        document.getElementById('categoria-editar').value = option.dataset.categoria || '';
         document.getElementById('nombre-editar').value = option.dataset.nombre;
         document.getElementById('descripcion-editar').value = option.dataset.descripcion || '';
         document.getElementById('precio-editar').value = option.dataset.precio;
@@ -97,3 +117,4 @@ function actualizarActionForm(id, cargarDatos = true) {
 const productoSeleccionado = document.getElementById('producto');
 if (productoSeleccionado.value) actualizarActionForm(productoSeleccionado.value, @json(old('producto_id') === null));
 </script>
+

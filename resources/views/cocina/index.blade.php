@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/cocina.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cocina.css') }}?v={{ filemtime(public_path('css/cocina.css')) }}">
 @endpush
 
 @section('content')

@@ -12,9 +12,9 @@
     </div>
 
     <div class="navbar-center">
-        <a href="{{ route('admin.index') }}" class="nav-link active">
-            Empleados
-        </a>
+        <a href="{{ route('admin.index') }}" class="nav-link active">Empleados</a>
+        <a href="{{ route('encargado.index') }}" class="nav-link">Stock</a>
+        <a href="{{ route('encargado.menu') }}" class="nav-link">Menú</a>
     </div>
 
     <div class="navbar-right">
@@ -51,7 +51,7 @@
     <section class="panel">
 
         <header class="panel-header">
-            <span class="panel-icon"> <i class="fa-solid fa-users-gear fa-2xl"></i> </span>
+            <span class="panel-icon"> <i class="fa-solid fa-users-gear"></i> </span>
 
             <div>
                 <h1 class="panel-title">Empleados</h1>
@@ -92,7 +92,7 @@
 
                             @if ($empleado->id_usuario !== auth()->id())
                                 <form action="{{ route('admin.destroy', $empleado->id_usuario) }}" method="POST" style="display:inline"
-                                      onsubmit="return confirm('¿Eliminar a {{ e($empleado->nombre) }}?');">
+                                    onsubmit="return confirm('¿Eliminar a {{ e($empleado->nombre) }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" title="Eliminar" style="background:none;border:none;cursor:pointer;color:inherit;">

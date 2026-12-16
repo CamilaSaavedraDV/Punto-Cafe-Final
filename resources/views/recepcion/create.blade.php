@@ -32,7 +32,7 @@
     <section class="panel">
 
         <header class="panel-header">
-            <span class="panel-icon"><i class="fa-solid fa-cart-plus fa-2xl"></i></span>
+            <span class="panel-icon"><i class="fa-solid fa-cart-plus"></i></span>
 
             <div>
                 <h1 class="panel-title">Nuevo pedido</h1>
@@ -105,7 +105,7 @@
                     <select id="mesa_id" name="mesa_id">
                         <option value="">Sin mesa (mostrador)</option>
                         @foreach ($mesas as $mesa)
-                            <option value="{{ $mesa->id }}" @disabled($mesa->estado !== 'libre') @selected(old('mesa_id') == $mesa->id)>Mesa {{ $mesa->numero }} ({{ $mesa->estado }})</option>
+                            <option value="{{ $mesa->id }}" @selected(old('mesa_id') == $mesa->id)>Mesa {{ $mesa->numero }} ({{ $mesa->estado }})</option>
                         @endforeach
                     </select>
                     @error('mesa_id') <span>* {{ $message }}</span> @enderror

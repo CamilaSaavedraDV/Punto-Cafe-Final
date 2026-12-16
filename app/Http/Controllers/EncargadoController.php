@@ -25,6 +25,7 @@ class EncargadoController extends Controller
             ->through(function ($producto) {
 
                 return [
+                    'id' => $producto->id,
                     'nombre' => $producto->nombre,
                     'stock' => $producto->stock,
                     'nivel' => $producto->stock <= 5
@@ -110,11 +111,25 @@ class EncargadoController extends Controller
 
             'imagen' => [
                 'nullable',
-                'string',
-                'max:255'
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048'
             ]
 
+        ], [
+            'imagen.image' => 'El archivo tiene que ser una imagen.',
+            'imagen.mimes' => 'Formatos permitidos: jpg, png o webp.',
+            'imagen.max' => 'La imagen no puede pesar más de 2 MB.',
         ]);
+
+        // Si se sube una foto se guarda en public/assets con nombre único.
+        $nombreImagen = 'medialuna.jpg';
+
+        if ($request->hasFile('imagen')) {
+            $archivo = $request->file('imagen');
+            $nombreImagen = uniqid('prod_', true) . '.' . $archivo->extension();
+            $archivo->move(public_path('assets'), $nombreImagen);
+        }
 
 
         Producto::create([
@@ -123,7 +138,7 @@ class EncargadoController extends Controller
             'nombre' => $datos['nombre'],
             'descripcion' => $datos['descripcion'],
             'precio' => $datos['precio'],
-            'imagen' => $datos['imagen'] ?? 'medialuna.jpg',
+            'imagen' => $nombreImagen,
             'stock' => $datos['stock'],
             'activo' => 1
 
@@ -138,65 +153,73 @@ class EncargadoController extends Controller
 
 
 
+    public function atenderReporte($id): RedirectResponse
+    {
+        abort_unless(ctype_digit((string) $id), 404);
+
+        $reporte = Reporte::findOrFail($id);
+        $reporte->update(['estado' => 'atendido']);
+
+        return back()->with('success', 'Reporte marcado como atendido.');
+    }
+
     public function updateProducto(Request $request, $id): RedirectResponse
     {
+        abort_unless(ctype_digit((string) $id), 404);
 
         $producto = Producto::findOrFail($id);
 
-
         $datos = $request->validate([
-
-            'nombre' => [
-                'nullable',
-                'string',
-                'max:100'
-            ],
-
-            'descripcion' => [
-                'nullable',
-                'string',
-                'max:255'
-            ],
-
-            'precio' => [
-                'nullable',
-                'numeric',
-                'min:0'
-            ],
-
-            'stock' => [
-                'nullable',
-                'integer',
-                'min:0'
-            ],
-
-            'activo' => [
-                'nullable',
-                'boolean'
-            ]
-
+            'categoria_id' => ['sometimes', 'nullable', 'integer', 'exists:categorias,id'],
+            'nombre' => ['sometimes', 'required', 'string', 'max:100'],
+            'descripcion' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'precio' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'stock' => ['sometimes', 'required', 'integer', 'min:0'],
+            'activo' => ['sometimes', 'nullable', 'boolean'],
+            'imagen' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'categoria_id.exists' => 'La categoría seleccionada no existe.',
+            'imagen.image' => 'El archivo tiene que ser una imagen.',
+            'imagen.mimes' => 'Formatos permitidos: jpg, png o webp.',
+            'imagen.max' => 'La imagen no puede pesar más de 2 MB.',
         ]);
 
+        if ($request->hasFile('imagen')) {
+            $archivo = $request->file('imagen');
+            $nombreImagen = uniqid('prod_', true) . '.' . $archivo->extension();
+            $archivo->move(public_path('assets'), $nombreImagen);
+            $datos['imagen'] = $nombreImagen;
+        }
 
-        $producto->update(array_filter($datos, fn ($valor) => $valor !== null));
+        if ($request->hasFile('imagen')) {
+            $datos['imagen'] = $nombreImagen;
+        }
 
+        // Un campo vacío no debe borrar el valor actual del producto.
+        $datos = array_filter($datos, fn ($valor) => $valor !== null);
+        $producto->update($datos);
 
         return redirect()
             ->route('encargado.menu')
-            ->with('success','Producto actualizado.');
+            ->with('success', 'Producto actualizado correctamente.');
     }
 
     public function destroyProducto(int $id): RedirectResponse
     {
         $producto = Producto::findOrFail($id);
-        $producto->update(['activo' => false]);
+
+        if ($producto->detalles()->exists()) {
+            $producto->update(['activo' => false]);
+            $mensaje = 'El producto tiene pedidos asociados. Se retiró del menú para conservar el historial.';
+        } else {
+            $producto->delete();
+            $mensaje = 'Producto eliminado definitivamente.';
+        }
 
         return redirect()
             ->route('encargado.menu')
-            ->with('success', 'Producto retirado del menú.');
+            ->with('success', $mensaje);
     }
-
-
 
 
     private function usuarioLogueado(): array
@@ -212,3 +235,4 @@ class EncargadoController extends Controller
     }
 
 }
+

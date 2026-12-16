@@ -78,7 +78,7 @@ Route::middleware(['auth', 'role:COCINERO'])->prefix('cocina')->name('cocina.')-
     });
 
 // Módulo Encargado (resources/views/encargado/)
-Route::middleware(['auth', 'role:ENCARGADO'])->prefix('encargado')->name('encargado.')->group(function () {
+Route::middleware(['auth', 'role:ENCARGADO,ADMINISTRADOR'])->prefix('encargado')->name('encargado.')->group(function () {
 
         Route::get('/', [EncargadoController::class, 'index'])->name('index');
 
@@ -87,6 +87,7 @@ Route::middleware(['auth', 'role:ENCARGADO'])->prefix('encargado')->name('encarg
         Route::post('/menu', [EncargadoController::class, 'storeProducto'])->name('menu.store');
         Route::put('/menu/{id}', [EncargadoController::class, 'updateProducto'])->name('menu.update');
         Route::delete('/menu/{id}', [EncargadoController::class, 'destroyProducto'])->name('menu.destroy');
+        Route::patch('/reportes/{id}/atender', [EncargadoController::class, 'atenderReporte'])->name('reportes.atender');
 
     });
 
