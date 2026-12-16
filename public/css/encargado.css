@@ -388,6 +388,7 @@
 
 /* Navegación de Encargado y disposición de sus paneles */
 .enc-navbar {
+  position: relative;
   min-height: 64px;
   padding: 10px 28px;
   display: flex;
@@ -409,7 +410,14 @@
   white-space: nowrap;
 }
 .enc-brand i { color: #e3c0a5; font-size: 20px; }
-.enc-nav-links { display: flex; align-items: center; gap: 5px; }
+.enc-nav-links {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
 .enc-nav-links a {
   padding: 8px 13px;
   border-radius: 8px;
@@ -424,7 +432,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 14px;
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
 }
 .enc-status {
@@ -452,7 +460,7 @@
 .enc-user-text { display: flex; flex-direction: column; gap: 2px; }
 .enc-user-text span:first-child { color: #fff; font-size: 13px; }
 .enc-user-text span:last-child { color: #c9a98a; font-size: 10px; letter-spacing: .05em; }
-.enc-navbar .form-logout { color: #fff; margin-left: auto; order: 3; }
+.enc-navbar .form-logout { color: #fff; margin-left: 0; order: 0; }
 .enc-section { min-width: 0; }
 .enc-sidebar { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .enc-sidebar .enc-section { display: flex; flex-direction: column; gap: 14px; }
@@ -546,10 +554,15 @@
   .menu-categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .enc-menu-page > .enc-aviso { grid-column: auto; }
 }
+@media (max-width: 900px) {
+  .enc-navbar { flex-wrap: wrap; padding: 12px 16px; gap: 10px 14px; }
+  .enc-nav-links { position: static; order: 3; width: 100%; justify-content: center; flex-wrap: wrap; transform: none; }
+  .enc-navbar-right { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+}
 @media (max-width: 720px) {
   .enc-navbar { flex-wrap: wrap; padding: 14px 16px; gap: 12px; }
-  .enc-nav-links { order: 3; width: 100%; }
-  .enc-navbar-right { width: 100%; margin-left: 0; gap: 10px; flex-wrap: wrap; }
+  .enc-nav-links { position: static; order: 3; width: 100%; justify-content: center; flex-wrap: wrap; transform: none; }
+  .enc-navbar-right { width: 100%; margin-left: 0; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
   .enc-page { padding: 14px; gap: 14px; }
   .enc-sidebar { display: flex; }
   .enc-reportes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
