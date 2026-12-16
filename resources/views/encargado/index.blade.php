@@ -22,7 +22,6 @@
             <span><i class="fa-solid fa-circle text-success"></i></span>
             <span>Abierto ahora</span>
         </div>
-        @include('partials.logout')
 
         <div class="enc-user-info">
             <div class="enc-user-avatar">
@@ -34,6 +33,7 @@
                 <span>{{ $usuarioLogueado['rol'] ?? 'ENCARGADO' }}</span>
             </div>
         </div>
+        @include('partials.logout')
     </div>
 </nav>
 
@@ -153,12 +153,13 @@
                             </div>
                         </div>
 
-                        <div class="enc-stock-edicion" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <form method="POST" action="{{ route('encargado.menu.update', $item['id']) }}" style="display:flex;align-items:center;gap:6px;">
+                        <div class="enc-stock-edicion">
+                            <form class="enc-stock-form" method="POST" action="{{ route('encargado.menu.update', $item['id']) }}">
                                 @csrf
                                 @method('PUT')
+                                <input type="hidden" name="_return_to" value="stock">
                                 <label for="stock-{{ $item['id'] }}" class="visually-hidden">Cantidad de {{ $item['nombre'] }}</label>
-                                <input id="stock-{{ $item['id'] }}" type="number" name="stock" min="0" step="1" value="{{ $item['stock'] }}" style="width:75px;padding:6px;border:1px solid #ccc;border-radius:6px;">
+                                <input class="enc-stock-input" id="stock-{{ $item['id'] }}" type="number" name="stock" min="0" step="1" value="{{ $item['stock'] }}">
                                 <button type="submit" class="btn-contactar" title="Guardar stock"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
                             </form>
                             <span class="enc-nivel {{ match($item['nivel']) {

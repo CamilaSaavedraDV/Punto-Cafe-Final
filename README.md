@@ -36,6 +36,6 @@ El seeder crea cuentas para los cinco roles. La contraseña inicial de todas es 
 - **Cocina:** pedidos activos, cambios de estado y stock.
 - **Recepción:** creación y seguimiento de pedidos, con asignación opcional de mesa.
 - **Encargado:** reportes, stock y administración del menú.
-- **Administrador:** altas, edición y bajas de cuentas de empleados.
+- **Administrador:** altas, edición y bajas de cuentas de empleados, además de acceso a reportes, stock y menú.
 
 Las migraciones de `database/migrations` crean el esquema; no hace falta entregar un volcado SQL para instalar la aplicación.

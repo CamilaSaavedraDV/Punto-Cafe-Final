@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/mesas.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mesas.css') }}?v={{ filemtime(public_path('css/mesas.css')) }}">
 @endpush
 
 @section('content')
 <nav class="navbar">
-    <div class="logo">
+    <a class="logo" href="{{ route('recepcion.index') }}">
         <i class="fa-solid fa-mug-hot"></i>
         <span>PUNTO CAFÉ</span>
-    </div>
+    </a>
 
     <div class="navbar-center">
         <a href="{{ route('recepcion.index') }}" class="nav-link">Pedidos</a>
@@ -28,101 +28,152 @@
     </div>
 </nav>
 
-<main class="page">
-    <section class="panel">
-
-        <header class="panel-header">
-            <span class="panel-icon"><i class="fa-solid fa-cart-plus"></i></span>
-
+<main class="np-page">
+    <section class="np-panel np-catalog-panel">
+        <header class="np-panel-top">
             <div>
-                <h1 class="panel-title">Nuevo pedido</h1>
-                <p class="panel-subtitle">Elegí los productos y confirmá el pedido.</p>
+                <h1 class="np-section-title"><i class="fa-solid fa-cookie-bite"></i> Productos disponibles</h1>
+                <p class="np-order-num">Elegí los productos para agregar al pedido.</p>
             </div>
+            <span class="np-catalog-count">{{ $productos->count() }} productos</span>
         </header>
 
-        <h3>Productos</h3>
-        <div class="orders-list">
-            @foreach ($productos as $producto)
-                <article class="order-card">
-                    <div class="order-top">
-                        <div>
-                            <h2 class="order-title">{{ $producto->nombre }}</h2>
-                            <span class="order-meta">${{ number_format($producto->precio, 0, ',', '.') }} · Stock: {{ $producto->stock }}</span>
-                        </div>
+        <div class="np-products">
+            @forelse ($productos as $producto)
+                <article class="np-product">
+                    <img
+                        class="np-product-img"
+                        src="{{ asset('assets/' . ($producto->imagen ?: 'medialuna.jpg')) }}"
+                        alt="{{ $producto->nombre }}"
+                    >
 
-                        <form method="POST" action="{{ route('recepcion.carrito.sumar') }}" class="order-actions">
-                            @csrf
-                            <input type="hidden" name="producto_id" value="{{ $producto->id }}">
-                            <button type="submit" class="btn-outline" @disabled($producto->stock < 1)>
-                                <i class="fa-solid fa-plus"></i> Agregar
-                            </button>
-                        </form>
+                    <div class="np-product-info">
+                        <h2 class="np-product-name">{{ $producto->nombre }}</h2>
+                        <p class="np-product-desc">{{ $producto->descripcion }}</p>
+                        <span class="np-product-price">${{ number_format($producto->precio, 0, ',', '.') }}</span>
+                        <small class="np-stock-label">Stock disponible: {{ $producto->stock }}</small>
                     </div>
-                </article>
-            @endforeach
-        </div>
 
-        <h3>Pedido actual</h3>
-        <div class="orders-list">
-            @forelse ($carrito as $item)
-                <article class="order-card">
-                    <div class="order-top">
-                        <div>
-                            <h2 class="order-title">{{ $item['nombre'] }} x{{ $item['cantidad'] }}</h2>
-                            <span class="order-meta">${{ number_format($item['precio'] * $item['cantidad'], 0, ',', '.') }}</span>
-                        </div>
-
-                        <div class="order-actions">
-                            <form method="POST" action="{{ route('recepcion.carrito.restar') }}" style="display:inline">
-                                @csrf
-                                <input type="hidden" name="producto_id" value="{{ $item['producto_id'] }}">
-                                <button type="submit" class="btn-outline"><i class="fa-solid fa-minus"></i></button>
-                            </form>
-                            <form method="POST" action="{{ route('recepcion.carrito.sumar') }}" style="display:inline">
-                                @csrf
-                                <input type="hidden" name="producto_id" value="{{ $item['producto_id'] }}">
-                                <button type="submit" class="btn-outline"><i class="fa-solid fa-plus"></i></button>
-                            </form>
-                            <form method="POST" action="{{ route('recepcion.carrito.eliminar') }}" style="display:inline">
-                                @csrf
-                                <input type="hidden" name="producto_id" value="{{ $item['producto_id'] }}">
-                                <button type="submit" class="btn-cancel"><i class="fa-solid fa-trash"></i></button>
-                            </form>
-                        </div>
-                    </div>
+                    <form method="POST" action="{{ route('recepcion.carrito.sumar') }}" class="np-add-form">
+                        @csrf
+                        <input type="hidden" name="producto_id" value="{{ $producto->id }}">
+                        <button
+                            type="submit"
+                            class="np-qty-btn np-add-button"
+                            aria-label="Agregar {{ $producto->nombre }}"
+                            title="Agregar al pedido"
+                            @disabled($producto->stock < 1)
+                        >
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </form>
                 </article>
             @empty
-                <p class="panel-subtitle"><i class="fa-solid fa-circle-info"></i> Todavía no agregaste productos.</p>
+                <p class="np-empty"><i class="fa-solid fa-circle-info"></i> No hay productos activos para mostrar.</p>
             @endforelse
         </div>
-
-        <form method="POST" action="{{ route('recepcion.pedidos.store') }}">
-            @csrf
-
-            <div class="order-bottom">
-                <div>
-                    <label for="mesa_id">Mesa (opcional)</label>
-                    <select id="mesa_id" name="mesa_id">
-                        <option value="">Sin mesa (mostrador)</option>
-                        @foreach ($mesas as $mesa)
-                            <option value="{{ $mesa->id }}" @selected(old('mesa_id') == $mesa->id)>Mesa {{ $mesa->numero }} ({{ $mesa->estado }})</option>
-                        @endforeach
-                    </select>
-                    @error('mesa_id') <span>* {{ $message }}</span> @enderror
-                </div>
-
-                <div>
-                    <label for="observaciones">Observaciones</label>
-                    <input id="observaciones" type="text" name="observaciones" maxlength="255" value="{{ old('observaciones') }}">
-                    @error('observaciones') <span>* {{ $message }}</span> @enderror
-                </div>
-
-                <span class="order-price">Total: ${{ number_format($total, 0, ',', '.') }}</span>
-
-                <button type="submit" class="btn-deliver"><i class="fa-solid fa-check"></i> Confirmar pedido</button>
-            </div>
-        </form>
-
     </section>
+
+    <aside class="np-right">
+        <section class="np-panel np-order-panel">
+            <header class="np-order-header">
+                <div>
+                    <h2 class="np-section-title">Pedido actual</h2>
+                    <p class="np-order-num">{{ count($carrito) }} {{ count($carrito) === 1 ? 'producto' : 'productos' }}</p>
+                </div>
+                <div class="np-order-label"><i class="fa-solid fa-bag-shopping"></i> Mostrador o mesa</div>
+            </header>
+
+            <div class="np-order-items">
+                @forelse ($carrito as $item)
+                    <article class="np-order-item">
+                        <div class="np-order-img np-order-placeholder" aria-hidden="true">
+                            <i class="fa-solid fa-mug-hot"></i>
+                        </div>
+
+                        <div class="np-order-item-info">
+                            <h3 class="np-order-item-name">{{ $item['nombre'] }}</h3>
+                            <p class="np-order-item-desc">${{ number_format($item['precio'], 0, ',', '.') }} c/u</p>
+                            <span class="np-order-item-price">${{ number_format($item['precio'] * $item['cantidad'], 0, ',', '.') }}</span>
+                        </div>
+
+                        <div class="np-order-item-actions">
+                            <div class="np-qty">
+                                <form method="POST" action="{{ route('recepcion.carrito.restar') }}">
+                                    @csrf
+                                    <input type="hidden" name="producto_id" value="{{ $item['producto_id'] }}">
+                                    <button type="submit" class="np-qty-btn" aria-label="Restar una unidad de {{ $item['nombre'] }}">−</button>
+                                </form>
+                                <span class="np-qty-val">{{ $item['cantidad'] }}</span>
+                                <form method="POST" action="{{ route('recepcion.carrito.sumar') }}">
+                                    @csrf
+                                    <input type="hidden" name="producto_id" value="{{ $item['producto_id'] }}">
+                                    <button type="submit" class="np-qty-btn" aria-label="Agregar una unidad de {{ $item['nombre'] }}">+</button>
+                                </form>
+                            </div>
+
+                            <form method="POST" action="{{ route('recepcion.carrito.eliminar') }}">
+                                @csrf
+                                <input type="hidden" name="producto_id" value="{{ $item['producto_id'] }}">
+                                <button type="submit" class="np-delete" aria-label="Quitar {{ $item['nombre'] }} del pedido">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                @empty
+                    <p class="np-empty"><i class="fa-solid fa-cart-shopping"></i> Todavía no agregaste productos.</p>
+                @endforelse
+            </div>
+
+            <form method="POST" action="{{ route('recepcion.pedidos.store') }}" class="np-checkout-form">
+                @csrf
+
+                <div class="np-checkout-fields">
+                    <div class="np-field">
+                        <label for="mesa_id">Mesa <span>(opcional)</span></label>
+                        <select id="mesa_id" name="mesa_id">
+                            <option value="">Sin mesa (mostrador)</option>
+                            @foreach ($mesas as $mesa)
+                                <option value="{{ $mesa->id }}" @selected(old('mesa_id') == $mesa->id)>
+                                    Mesa {{ $mesa->numero }} · {{ ucfirst($mesa->estado) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('mesa_id') <span class="np-form-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="np-field">
+                        <label for="observaciones">Observaciones <span>(opcional)</span></label>
+                        <input
+                            id="observaciones"
+                            type="text"
+                            name="observaciones"
+                            maxlength="255"
+                            value="{{ old('observaciones') }}"
+                            placeholder="Indicaciones para el pedido"
+                        >
+                        @error('observaciones') <span class="np-form-error">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="np-totals">
+                    <div class="np-total-row">
+                        <span>Unidades</span>
+                        <span>{{ collect($carrito)->sum('cantidad') }}</span>
+                    </div>
+                    <div class="np-divider"></div>
+                    <div class="np-total-row np-total-final">
+                        <span class="np-total-label">Total</span>
+                        <span class="np-total-amount">${{ number_format($total, 0, ',', '.') }}</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-crear" @disabled(empty($carrito))>
+                    <i class="fa-solid fa-check"></i> Confirmar pedido
+                </button>
+            </form>
+        </section>
+    </aside>
 </main>
 @endsection

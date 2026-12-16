@@ -37,9 +37,9 @@
             </div>
         </div>
 
-        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+        <form action="{{ route('logout') }}" method="POST" class="form-logout">
             @csrf
-            <button type="submit" class="logout-link" style="background:none;border:none;cursor:pointer;">
+            <button type="submit" class="logout-link">
                 <i class="fa-solid fa-right-from-bracket"></i> Salir
             </button>
         </form>

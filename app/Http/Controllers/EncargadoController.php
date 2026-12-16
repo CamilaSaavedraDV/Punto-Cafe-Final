@@ -199,9 +199,15 @@ class EncargadoController extends Controller
         $datos = array_filter($datos, fn ($valor) => $valor !== null);
         $producto->update($datos);
 
+        $actualizacionRapidaDeStock = $request->input('_return_to') === 'stock';
+
         return redirect()
-            ->route('encargado.menu')
-            ->with('success', 'Producto actualizado correctamente.');
+            ->to($actualizacionRapidaDeStock
+                ? route('encargado.index') . '#stock-general'
+                : route('encargado.menu'))
+            ->with('success', $actualizacionRapidaDeStock
+                ? 'Stock actualizado correctamente.'
+                : 'Producto actualizado correctamente.');
     }
 
     public function destroyProducto(int $id): RedirectResponse

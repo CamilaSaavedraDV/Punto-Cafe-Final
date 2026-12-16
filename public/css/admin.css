@@ -41,6 +41,10 @@ body {
     display: flex;
     align-items: center;
     gap: 14px;
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+    color: #fff;
 }
 .status-badge {
     display: flex;
@@ -83,6 +87,7 @@ body {
     font: inherit;
 }
 .navbar-right .logout-link:hover { background: #5c3317 !important; }
+.navbar-right .form-logout { margin-left: auto; }
 .page { padding: 24px; }
 .panel {
     background: white;
@@ -274,4 +279,17 @@ select {
     .admin-form-card button[type="submit"] { width: 100%; }
     .navbar { padding: 0 14px; }
     .logo { margin-left: 0; }
+}
+@media (max-width: 900px) {
+    .navbar { height: auto; min-height: 64px; flex-wrap: wrap; gap: 10px 14px; padding: 12px 16px; }
+    .logo { margin-left: 0; }
+    .navbar-center { order: 3; width: 100%; flex-wrap: wrap; }
+    .navbar-right { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+}
+@media (max-width: 520px) {
+    .navbar-right { width: 100%; justify-content: space-between; }
+    .status-badge { padding: 5px 8px; font-size: 11px; }
+    .navbar-center .nav-link { padding: 7px 11px; }
+    .page { padding: 14px; }
+    .panel { padding: 16px; }
 }

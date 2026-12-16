@@ -4,7 +4,7 @@
   padding: 0;
 }
 body {
-  font-family: 'Segoe UI', Arial, sans-serif;
+  font-family: Arial, sans-serif;
   background-color: #fdf0e8;
   min-height: 100vh;
   display: flex;
@@ -198,9 +198,6 @@ a.pag-item:hover { background:#f3dccd; }
 .btn-logout:hover { opacity:.8; }
 
 
-/* Los elementos con el atributo hidden (filtros y buscadores) deben ocultarse
-   aunque su clase les defina display:flex */
-[hidden] { display: none !important; }
 
 
 /* Los elementos con el atributo hidden (filtros y buscadores) deben ocultarse
